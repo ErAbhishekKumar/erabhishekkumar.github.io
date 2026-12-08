@@ -12,12 +12,12 @@
     <div class="header-bar">
       <h2>√ Square Roots Practice</h2>
       <a href="index.html" class="home-btn">🏠 Home</a>
+      <span id="theme-toggle-container"></span>
     </div>
 
     <div id="root-container" class="practice-grid"></div>
 
     <div class="btn-group">
-      <button class="btn-main" onclick="checkAnswers('root-input')">✅ Check All Answers</button>
       <button class="btn-main btn-secondary" onclick="clearAll('root-input')">🗑️ Clear All</button>
     </div>
   </div>
@@ -81,6 +81,80 @@
 
     // Initialize on load
     initRoots();
+
+    // Auto-check per input when digit length matches answer
+    function checkAutoSubmitRoot(input) {
+      const val = input.value;
+      const correctAns = input.getAttribute('data-ans');
+      if (val.length === correctAns.length && val !== '') {
+        const userVal = parseInt(val);
+        const correctVal = parseInt(correctAns);
+
+        input.classList.remove('partial');
+
+        if (userVal === correctVal) {
+          input.classList.remove('error', 'partial');
+          input.classList.add('correct');
+          MathPractice.updateDailyStats('Square Roots', true);
+        } else {
+          input.classList.remove('correct', 'partial');
+          input.classList.add('error');
+          MathPractice.updateDailyStats('Square Roots', false);
+        }
+      } else {
+        // Partial - clear validation states
+        input.classList.remove('correct', 'error');
+        if (val !== '') input.classList.add('partial');
+      }
+    }
+
+    // Keyboard support for root inputs
+    document.addEventListener('keydown', (e) => {
+      const activeInput = document.querySelector('.root-input:focus');
+      if (!activeInput) return;
+
+      const inputs = Array.from(document.querySelectorAll('.root-input'));
+      const currentIdx = inputs.indexOf(activeInput);
+      if (currentIdx === -1) return;
+
+      let nextIdx = -1;
+      if (e.key === 'Tab' && !e.shiftKey) {
+        e.preventDefault();
+        nextIdx = (currentIdx + 1) % inputs.length;
+      } else if (e.key === 'Tab' && e.shiftKey) {
+        e.preventDefault();
+        nextIdx = (currentIdx - 1 + inputs.length) % inputs.length;
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        nextIdx = Math.min(currentIdx + 1, inputs.length - 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        nextIdx = Math.max(currentIdx - 1, 0);
+      } else if (e.key >= '0' && e.key <= '9') {
+        e.preventDefault();
+        activeInput.value += e.key;
+        activeInput.classList.remove('correct', 'error', 'partial');
+        checkAutoSubmitRoot(activeInput);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        activeInput.value = activeInput.value.slice(0, -1);
+        activeInput.classList.remove('correct', 'error', 'partial');
+        checkAutoSubmitRoot(activeInput);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        activeInput.value = '';
+        activeInput.classList.remove('correct', 'error', 'partial');
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        checkAnswers('root-input');
+      }
+
+      if (nextIdx >= 0 && nextIdx < inputs.length) {
+        inputs[nextIdx].focus();
+        inputs[nextIdx].select();
+      }
+    });
   </script>
+  <script src="theme-toggle.js"></script>
 </body>
 </html>

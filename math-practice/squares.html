@@ -12,6 +12,7 @@
     <div class="header-bar">
       <h2>² Squares Practice</h2>
       <a href="index.html" class="home-btn">🏠 Home</a>
+      <span id="theme-toggle-container"></span>
     </div>
 
     <!-- Tab Navigation -->
@@ -33,83 +34,162 @@
 
     <!-- Practice Random Tab -->
     <div id="square-random" class="tab-content" style="display:none;">
-      <div class="config-panel" id="square-config-panel">
-        <h3 style="margin-top:0; color:#333;">⚙️ Practice Configuration</h3>
-
-        <div class="config-grid">
-          <div class="config-item">
-            <label>🔢 Number of Digits</label>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="digit-btn active" data-digits="1" onclick="selectSquareDigits(1)">1-Digit (2-9)</button>
-              <button class="digit-btn" data-digits="2" onclick="selectSquareDigits(2)">2-Digit (10-99)</button>
-              <button class="digit-btn" data-digits="3" onclick="selectSquareDigits(3)">3-Digit (100-316)</button>
-              <button class="digit-btn" data-digits="4" onclick="selectSquareDigits(4)">4-Digit (1K-3K)</button>
-              <button class="digit-btn" data-digits="5" onclick="selectSquareDigits(5)">5-Digit (10K-31K)</button>
-            </div>
-            <small>Current range: <span id="square-range-display">2-9</span></small>
-          </div>
-
-          <div class="config-item">
-            <label>🔄 Mode <small style="color:#6c757d; font-weight:normal;">(Select one or both)</small></label>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="toggle-btn active" data-mode="forward" onclick="toggleSquareMode('forward')">➡️ Forward (n² = ?)</button>
-              <button class="toggle-btn active" data-mode="reverse" onclick="toggleSquareMode('reverse')">⬅️ Reverse (√n = ? MCQ)</button>
-            </div>
-            <small>Both selected = Random mix</small>
-          </div>
-
-          <div class="config-item">
-            <label>📝 Question Type</label>
-            <div style="display:flex; gap:8px;">
-              <button class="toggle-btn active" data-type="input" onclick="selectSquareType('input')">Type Answer</button>
-              <button class="toggle-btn" data-type="mcq" onclick="selectSquareType('mcq')">MCQ (4 Options)</button>
-            </div>
-          </div>
+      <!-- Configuration Panel -->
+      <div class="practice-config-panel" id="square-config-panel">
+        <div class="practice-config-header">
+          <span class="icon">⚙️</span>
+          Practice Configuration
         </div>
+        <div class="practice-config-body">
+          <!-- Digits Section -->
+          <div class="config-section">
+            <div class="config-section-title">
+              <span class="icon digits">🔢</span>
+              <span>Number of Digits</span>
+            </div>
+            <div class="option-group">
+              <button class="option-btn digit-btn" data-digits="1" onclick="selectSquareDigits(1)">
+                <span class="label">1-Digit</span>
+                <span class="hint">2–9</span>
+              </button>
+              <button class="option-btn digit-btn active" data-digits="2" onclick="selectSquareDigits(2)">
+                <span class="label">2-Digit</span>
+                <span class="hint">10–99</span>
+              </button>
+              <button class="option-btn digit-btn" data-digits="3" onclick="selectSquareDigits(3)">
+                <span class="label">3-Digit</span>
+                <span class="hint">100–316</span>
+              </button>
+              <button class="option-btn digit-btn" data-digits="4" onclick="selectSquareDigits(4)">
+                <span class="label">4-Digit</span>
+                <span class="hint">1K–3K</span>
+              </button>
+              <button class="option-btn digit-btn" data-digits="5" onclick="selectSquareDigits(5)">
+                <span class="label">5-Digit</span>
+                <span class="hint">10K–31K</span>
+              </button>
+            </div>
+            <small id="square-range-display" style="display:block; margin-top:8px; color:#6c757d;">Current range: 10–99</small>
+          </div>
 
-        <div class="btn-group">
-          <button class="btn-main" onclick="startSquareRandom()" style="padding:15px 30px; font-size:18px;">🚀 Start Practice</button>
-          <button class="btn-main btn-secondary" onclick="resetSquareRandom()">🔄 Reset</button>
+          <!-- Mode Section -->
+          <div class="config-section">
+            <div class="config-section-title">
+              <span class="icon mode">🔄</span>
+              <span>Mode <small style="font-weight:400; opacity:0.8;">(Select one or both)</small></span>
+            </div>
+            <div class="option-group">
+              <button class="option-btn mode forward active" data-mode="forward" onclick="toggleSquareMode('forward')">
+                <span class="label">Forward</span>
+                <span class="hint">n² = ?</span>
+              </button>
+              <button class="option-btn mode reverse active" data-mode="reverse" onclick="toggleSquareMode('reverse')">
+                <span class="label">Reverse</span>
+                <span class="hint">√n = ? MCQ</span>
+              </button>
+            </div>
+            <small style="display:block; margin-top:8px; color:#6c757d;">Both selected = Random mix</small>
+          </div>
+
+          <!-- Question Type Section -->
+          <div class="config-section">
+            <div class="config-section-title">
+              <span class="icon type">📝</span>
+              <span>Question Type</span>
+            </div>
+            <div class="option-group">
+              <button class="option-btn type-btn" data-type="input" onclick="selectSquareType('input')">
+                <span class="label">Type Answer</span>
+                <span class="hint">Manual input</span>
+              </button>
+              <button class="option-btn type-btn active" data-type="mcq" onclick="selectSquareType('mcq')">
+                <span class="label">MCQ</span>
+                <span class="hint">4 Options</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="practice-actions">
+            <button class="btn-practice-primary" onclick="startSquareRandom()">🚀 Start Practice</button>
+            <button class="btn-practice-secondary" onclick="resetSquareRandom()">🔄 Reset</button>
+          </div>
         </div>
       </div>
 
+      <!-- Practice Arena -->
       <div id="square-random-arena" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
-          <div class="level-badge" id="sq-rand-level">Question: 0 / 10</div>
-          <div class="level-badge warning" id="sq-rand-streak">Streak: 0</div>
-          <div style="font-weight:bold; color:#dc3545;" id="sq-rand-timer">⏱️ 0s</div>
-        </div>
-
-        <div id="sq-rand-feedback" class="feedback-msg"></div>
-
-        <div class="question-box" id="sq-rand-question"></div>
-
-        <div id="sq-rand-input-area" style="margin:20px auto; max-width:400px;">
-          <div id="sq-rand-input-mode" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-            <input type="text" id="sq-rand-answer" placeholder="?" readonly onwheel="event.preventDefault()" style="font-size:24px; padding:15px; width:140px; text-align:center; border:3px solid #007bff; border-radius:10px; background:#f0f7ff; color:#007bff; font-weight:bold;">
+        <!-- Arena Header with Stats -->
+        <div class="arena-header">
+          <div class="arena-stats">
+            <div class="stat-badge level">
+              <span class="icon">📊</span>
+              <span class="label">Q</span>
+              <span class="value" id="sq-rand-level">0 / 10</span>
+            </div>
+            <div class="stat-badge streak">
+              <span class="icon">🔥</span>
+              <span class="label">Streak</span>
+              <span class="value" id="sq-rand-streak">0</span>
+            </div>
+            <div class="stat-badge timer" id="sq-rand-timer">
+              <span class="icon">⏱️</span>
+              <span class="value">0s</span>
+            </div>
           </div>
-          <div id="sq-rand-options" class="mcq-options" style="display:none;"></div>
+          <!-- Navigation Buttons -->
+          <div class="arena-nav" style="display:flex; gap:8px; margin-top:10px;">
+            <button class="btn-practice-secondary" id="sq-rand-prev-btn" onclick="goToPrevSquareQuestion()" style="padding:8px 12px; font-size:14px;" disabled>◀ Prev</button>
+            <button class="btn-practice-secondary" id="sq-rand-next-btn" onclick="goToNextSquareQuestion()" style="padding:8px 12px; font-size:14px;">Next ▶</button>
+            <button class="btn-practice-primary" id="sq-rand-review-btn" onclick="showSquareQuestionReview()" style="padding:8px 12px; font-size:14px; margin-left:auto;">📋 Review</button>
+          </div>
         </div>
 
-        <div class="numpad" id="sq-rand-numpad">
-          <button class="num-btn" onclick="typeSquareRand('1')">1</button>
-          <button class="num-btn" onclick="typeSquareRand('2')">2</button>
-          <button class="num-btn" onclick="typeSquareRand('3')">3</button>
-          <button class="num-btn" onclick="typeSquareRand('4')">4</button>
-          <button class="num-btn" onclick="typeSquareRand('5')">5</button>
-          <button class="num-btn" onclick="typeSquareRand('6')">6</button>
-          <button class="num-btn" onclick="typeSquareRand('7')">7</button>
-          <button class="num-btn" onclick="typeSquareRand('8')">8</button>
-          <button class="num-btn" onclick="typeSquareRand('9')">9</button>
-          <button class="num-btn action-btn" onclick="typeSquareRand('clear')">AC</button>
-          <button class="num-btn" onclick="typeSquareRand('0')">0</button>
-          <button class="num-btn action-btn" onclick="typeSquareRand('back')">⌫</button>
-          <button class="num-btn submit-btn" onclick="checkSquareRandomAnswer()">Submit Answer</button>
+        <div id="sq-rand-feedback" class="arena-feedback"></div>
+
+        <!-- Question Box -->
+        <div class="arena-question" id="sq-rand-question"></div>
+
+        <!-- Input Area -->
+        <div class="arena-input-wrapper">
+          <!-- Type Answer Mode -->
+          <div class="input-field-group" id="sq-rand-input-mode">
+            <input type="text" id="sq-rand-answer" class="input-field" placeholder="?" readonly onwheel="event.preventDefault()">
+          </div>
+          <!-- MCQ Mode -->
+          <div class="mcq-grid" id="sq-rand-options" style="display:none;"></div>
         </div>
 
-        <div class="btn-group">
-          <button class="btn-main btn-secondary" onclick="stopSquareRandom()">⏹️ End Session</button>
+        <!-- Numpad -->
+        <div class="arena-numpad" id="sq-rand-numpad">
+          <button class="numpad-btn number" onclick="typeSquareRand('1')">1</button>
+          <button class="numpad-btn number" onclick="typeSquareRand('2')">2</button>
+          <button class="numpad-btn number" onclick="typeSquareRand('3')">3</button>
+          <button class="numpad-btn number" onclick="typeSquareRand('4')">4</button>
+          <button class="numpad-btn number" onclick="typeSquareRand('5')">5</button>
+          <button class="numpad-btn number" onclick="typeSquareRand('6')">6</button>
+          <button class="numpad-btn number" onclick="typeSquareRand('7')">7</button>
+          <button class="numpad-btn number" onclick="typeSquareRand('8')">8</button>
+          <button class="numpad-btn number" onclick="typeSquareRand('9')">9</button>
+          <button class="numpad-btn action" onclick="typeSquareRand('clear')">AC</button>
+          <button class="numpad-btn number" onclick="typeSquareRand('0')">0</button>
+          <button class="numpad-btn action" onclick="typeSquareRand('back')">⌫</button>
+          <button class="numpad-btn submit" onclick="checkSquareRandomAnswer()">Submit</button>
         </div>
+
+        <!-- End Session Button -->
+        <button class="arena-end-btn" onclick="stopSquareRandom()">⏹️ End Session</button>
+      </div>
+    </div>
+
+    <!-- Question Review Modal -->
+    <div id="sq-rand-review-modal" class="review-modal" style="display:none;">
+      <div class="review-modal-content">
+        <div class="review-modal-header">
+          <h3>📋 Question Review</h3>
+          <button class="review-close-btn" onclick="hideSquareQuestionReview()">✕</button>
+        </div>
+        <div class="review-modal-body" id="sq-rand-review-body"></div>
       </div>
     </div>
 
@@ -369,11 +449,70 @@
 
   <script src="shared.js"></script>
   <script src="squares.js"></script>
+  <script src="theme-toggle.js"></script>
   <script>
     // Initialize on load
     initSquares();
-    updateModeButtons();
+    selectSquareDigits(2);  // Default: 2-digit
+    updateModeButtons();     // Default: both modes
+    selectSquareType('mcq'); // Default: MCQ
     updateTypeButtonsForModes();
+
+    // Keyboard support for Default tab inputs (square-input)
+    document.addEventListener('keydown', (e) => {
+      // Only handle when Default tab is active
+      const defaultTab = document.getElementById('square-default');
+      if (!defaultTab || defaultTab.style.display === 'none') return;
+
+      const activeInput = document.querySelector('.square-input:focus');
+      if (!activeInput) return;
+
+      // Find all square inputs for navigation
+      const inputs = Array.from(document.querySelectorAll('.square-input'));
+      const currentIdx = inputs.indexOf(activeInput);
+      if (currentIdx === -1) return;
+
+      let nextIdx = -1;
+      if (e.key === 'Tab' && !e.shiftKey) {
+        e.preventDefault();
+        nextIdx = (currentIdx + 1) % inputs.length;
+      } else if (e.key === 'Tab' && e.shiftKey) {
+        e.preventDefault();
+        nextIdx = (currentIdx - 1 + inputs.length) % inputs.length;
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        nextIdx = Math.min(currentIdx + 10, inputs.length - 1); // Approx next row
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        nextIdx = Math.max(currentIdx - 10, 0); // Approx prev row
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextIdx = Math.min(currentIdx + 1, inputs.length - 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        nextIdx = Math.max(currentIdx - 1, 0);
+      } else if (e.key >= '0' && e.key <= '9') {
+        e.preventDefault();
+        activeInput.value += e.key;
+        activeInput.classList.remove('correct', 'error', 'partial');
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        activeInput.value = activeInput.value.slice(0, -1);
+        activeInput.classList.remove('correct', 'error', 'partial');
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        activeInput.value = '';
+        activeInput.classList.remove('correct', 'error', 'partial');
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        checkAnswers('square-input');
+      }
+
+      if (nextIdx >= 0 && nextIdx < inputs.length) {
+        inputs[nextIdx].focus();
+        inputs[nextIdx].select();
+      }
+    });
   </script>
 </body>
 </html>

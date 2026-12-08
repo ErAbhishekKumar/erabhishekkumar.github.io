@@ -12,6 +12,7 @@
     <div class="header-bar">
       <h2>🔤 Alphabet Position Practice</h2>
       <a href="index.html" class="home-btn">🏠 Home</a>
+      <span id="theme-toggle-container"></span>
     </div>
 
     <!-- Reference Table -->
@@ -40,12 +41,16 @@
       <div class="question-box" id="letter-q-box"></div>
       <div id="letter-options" class="mcq-options" style="grid-template-columns: repeat(2, 1fr); max-width:500px; margin:0 auto;"></div>
       <div id="letter-feedback" class="feedback-msg" style="margin-top:15px;"></div>
-      <p style="color:#6c757d; font-size:14px; margin-top:15px;">Press keys 1-4 to select option</p>
+      <p id="letter-hint" style="color:#6c757d; font-size:14px; margin-top:15px;">Click option or press keys 4,5,1,2 to select</p>
+      <div style="margin-top:10px;">
+        <button class="btn-main btn-secondary" onclick="showKeyMapSettings()" style="font-size:13px; padding:8px 16px;">⌨️ Key Mapping</button>
+      </div>
     </div>
   </div>
 
   <script src="shared.js"></script>
   <script src="letters.js"></script>
+  <script src="theme-toggle.js"></script>
   <script>
     // Initialize
     startLetterQuiz();

@@ -10,16 +10,17 @@
   <link rel="canonical" href="https://erabhishekkumar.github.io/math-practice/">
 </head>
 <body>
-  <nav class="site-seo-nav" aria-label="Main navigation" style="margin-bottom:20px; padding:10px 0; border-bottom:1px solid #dee2e6;">
-    <a href="index.html" style="margin-right:20px; color:#007bff; text-decoration:none; font-weight:600;">🏠 Home</a>
-    <a href="../BEUPYQ/beupyqs.html" style="margin-right:20px; color:#6c757d; text-decoration:none;">BEU PYQ</a>
-    <a href="../BEUPYQ/beusyllabus.html" style="color:#6c757d; text-decoration:none;">BEU Syllabus</a>
+  <nav class="site-seo-nav" aria-label="Main navigation" style="margin-bottom:20px; padding:10px 0; border-bottom:1px solid var(--border-color);">
+    <a href="index.html" style="margin-right:20px; color:var(--primary-color); text-decoration:none; font-weight:600;">🏠 Home</a>
+    <a href="../BEUPYQ/beupyqs.html" style="margin-right:20px; color:var(--text-secondary); text-decoration:none;">BEU PYQ</a>
+    <a href="../BEUPYQ/beusyllabus.html" style="color:var(--text-secondary); text-decoration:none;">BEU Syllabus</a>
+    <span id="theme-toggle-container" style="float:right;"></span>
   </nav>
 
   <div style="max-width:900px; margin:0 auto;">
     <header style="text-align:center; margin-bottom:30px;">
-      <h1 style="margin:0 0 10px 0; color:#333; font-size:32px;">🧮 Math Practice Portal</h1>
-      <p style="color:#6c757d; margin:0; font-size:18px;">Master mental math with structured practice &amp; Vedic tricks</p>
+      <h1 style="margin:0 0 10px 0; color:var(--text-primary); font-size:32px;">🧮 Math Practice Portal</h1>
+      <p style="color:var(--text-secondary); margin:0; font-size:18px;">Master mental math with structured practice &amp; Vedic tricks</p>
     </header>
 
     <div class="menu-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px; margin-top:20px;">
@@ -178,6 +179,7 @@
   </div>
 
   <script src="shared.js"></script>
+  <script src="theme-toggle.js"></script>
   <script>
     // Add hover effects to cards
     document.querySelectorAll('.card').forEach(card => {

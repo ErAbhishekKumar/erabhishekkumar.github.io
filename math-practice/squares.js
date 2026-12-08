@@ -42,7 +42,7 @@ function switchSquareTab(tabId) {
 // PRACTICE RANDOM STATE
 // ============================================
 
-let sqRandConfig = { digits: 1, modes: ['forward', 'reverse'], type: 'input' };
+let sqRandConfig = { digits: 2, modes: ['forward', 'reverse'], type: 'mcq' };
 let sqRandSession = { questions: [], current: 0, correct: 0, streak: 0, startTime: 0, questionStart: 0, timerInterval: null };
 let sqRandCurrentAnswer = 0;
 let sqRandCurrentQuestion = null;
@@ -65,16 +65,16 @@ function selectSquareDigits(d) {
   sqRandConfig.digits = d;
   document.querySelectorAll('.digit-btn').forEach(b => {
     b.classList.remove('active');
-    b.style.background = '#f8f9fa';
-    b.style.color = '#333';
-    b.style.border = '2px solid #dee2e6';
+    b.style.background = 'var(--bg-tertiary)';
+    b.style.color = 'var(--text-primary)';
+    b.style.border = '2px solid var(--border-color)';
   });
   const btn = document.querySelector(`.digit-btn[data-digits="${d}"]`);
   if (btn) {
     btn.classList.add('active');
-    btn.style.background = '#007bff';
+    btn.style.background = 'linear-gradient(135deg, var(--primary-color), var(--primary-hover))';
     btn.style.color = 'white';
-    btn.style.border = '2px solid #007bff';
+    btn.style.border = '2px solid var(--primary-color)';
   }
   document.getElementById('square-range-display').innerText = sqRandRanges[d].label;
 }
@@ -93,19 +93,21 @@ function toggleSquareMode(m) {
 }
 
 function updateModeButtons() {
-  document.querySelectorAll('.toggle-btn[data-mode]').forEach(b => {
+  document.querySelectorAll('.option-btn.mode').forEach(b => {
     const mode = b.dataset.mode;
     const isActive = sqRandConfig.modes.includes(mode);
     if (isActive) {
       b.classList.add('active');
-      b.style.background = mode === 'forward' ? '#28a745' : '#fd7e14';
+      b.style.background = mode === 'forward'
+        ? 'linear-gradient(135deg, var(--success-color), #20c997)'
+        : 'linear-gradient(135deg, var(--warning-color), #e86100)';
       b.style.color = 'white';
       b.style.borderColor = 'transparent';
     } else {
       b.classList.remove('active');
-      b.style.background = '#f8f9fa';
-      b.style.color = '#333';
-      b.style.borderColor = '#dee2e6';
+      b.style.background = 'var(--bg-tertiary)';
+      b.style.color = 'var(--text-primary)';
+      b.style.borderColor = 'var(--border-color)';
     }
   });
 }
@@ -114,7 +116,7 @@ function updateTypeButtonsForModes() {
   const hasReverse = sqRandConfig.modes.includes('reverse');
   const hasForward = sqRandConfig.modes.includes('forward');
 
-  document.querySelectorAll('.toggle-btn[data-type]').forEach(b => {
+  document.querySelectorAll('.type-btn').forEach(b => {
     if (hasReverse && !hasForward && b.dataset.type === 'input') {
       b.style.pointerEvents = 'none';
       b.style.opacity = '0.5';
@@ -131,18 +133,20 @@ function updateTypeButtonsForModes() {
 
 function selectSquareType(t) {
   sqRandConfig.type = t;
-  document.querySelectorAll('.toggle-btn[data-type]').forEach(b => {
+  document.querySelectorAll('.type-btn').forEach(b => {
     const isActive = b.dataset.type === t;
     if (isActive) {
       b.classList.add('active');
-      b.style.background = t === 'input' ? '#007bff' : '#6f42c1';
+      b.style.background = t === 'input'
+        ? 'linear-gradient(135deg, var(--primary-color), var(--primary-hover))'
+        : 'linear-gradient(135deg, var(--purple-color), #5a32a3)';
       b.style.color = 'white';
       b.style.borderColor = 'transparent';
     } else {
       b.classList.remove('active');
-      b.style.background = '#f8f9fa';
-      b.style.color = '#333';
-      b.style.borderColor = '#dee2e6';
+      b.style.background = 'var(--bg-tertiary)';
+      b.style.color = 'var(--text-primary)';
+      b.style.borderColor = 'var(--border-color)';
     }
   });
 }
@@ -159,11 +163,13 @@ function startSquareRandom() {
     streak: 0,
     startTime: Date.now(),
     questionStart: 0,
-    timerInterval: null
+    timerInterval: null,
+    questionReady: false
   };
-  generateSquareRandomQuestions();
+  generateInitialQuestions();
   document.getElementById('square-random-arena').style.display = 'block';
   document.getElementById('square-config-panel').style.display = 'none';
+  updateNavigationButtons();
   nextSquareRandomQuestion();
 }
 
@@ -184,29 +190,178 @@ function stopSquareRandom() {
   switchSquareTab('square-analytics');
 }
 
-function generateSquareRandomQuestions() {
-  const range = sqRandRanges[sqRandConfig.digits];
-  const count = 10;
-  sqRandSession.questions = [];
+// Helper: Generate challenging MCQ options
+function generateChallengingOptions(answer, questionMode, range) {
+  const options = [answer];
+  const isForward = questionMode === 'forward';
 
-  for (let i = 0; i < count; i++) {
-    let num, answer, questionText, options = [];
+  if (isForward) {
+    // Forward mode: n² = ?
+    // Generate distractors that are close to the correct square
+    const baseNum = Math.sqrt(answer);
 
-    // Randomly pick mode from selected modes for this question
-    const questionMode = sqRandConfig.modes[Math.floor(Math.random() * sqRandConfig.modes.length)];
-    // For this question, determine type: if reverse mode, must be MCQ
-    const questionType = (questionMode === 'reverse') ? 'mcq' : sqRandConfig.type;
+    // Strategy 1: Nearby numbers squared (±1 to ±5 from base)
+    const nearbyOffsets = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
+    nearbyOffsets.sort(() => Math.random() - 0.5); // Shuffle
 
-    if (questionMode === 'forward') {
-      num = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
-      answer = num * num;
-      questionText = `${num}² = ?`;
+    for (const offset of nearbyOffsets) {
+      if (options.length >= 4) break;
+      const candidateNum = baseNum + offset;
+      if (candidateNum >= range.min && candidateNum <= range.max) {
+        const candidateSq = candidateNum * candidateNum;
+        if (!options.includes(candidateSq)) {
+          options.push(candidateSq);
+        }
+      }
+    }
+
+    // Strategy 2: Numbers with same unit digit (squares ending in same digit)
+    if (options.length < 4) {
+      const unitDigit = baseNum % 10;
+      const sameUnitCandidates = [];
+      for (let n = range.min; n <= range.max; n++) {
+        if (n % 10 === unitDigit && n !== baseNum) {
+          sameUnitCandidates.push(n * n);
+        }
+      }
+      sameUnitCandidates.sort(() => Math.random() - 0.5);
+      for (const sq of sameUnitCandidates) {
+        if (options.length >= 4) break;
+        if (!options.includes(sq)) options.push(sq);
+      }
+    }
+
+    // Strategy 3: Numbers ending in 5 (if not already used) - distinct pattern
+    if (options.length < 4 && baseNum % 10 !== 5) {
+      const candidates = [5, 15, 25, 35, 45, 55, 65, 75, 85, 95].filter(n => n >= range.min && n <= range.max);
+      candidates.sort(() => Math.random() - 0.5);
+      for (const n of candidates) {
+        if (options.length >= 4) break;
+        const sq = n * n;
+        if (!options.includes(sq)) options.push(sq);
+      }
+    }
+
+    // Strategy 4: Numbers with squares close in magnitude (±15-25%)
+    if (options.length < 4) {
+      const magnitudeRange = Math.max(1, Math.floor(answer * 0.15));
+      const minVal = Math.max(1, answer - magnitudeRange);
+      const maxVal = answer + magnitudeRange;
+      const magnitudeCandidates = [];
+      for (let n = range.min; n <= range.max; n++) {
+        const sq = n * n;
+        if (sq >= minVal && sq <= maxVal && sq !== answer) {
+          magnitudeCandidates.push(sq);
+        }
+      }
+      magnitudeCandidates.sort(() => Math.random() - 0.5);
+      for (const sq of magnitudeCandidates) {
+        if (options.length >= 4) break;
+        if (!options.includes(sq)) options.push(sq);
+      }
+    }
+  } else {
+    // Reverse mode: √n = ? (answer is the root)
+    // Generate distractors close to the correct root
+    const root = answer;
+
+    // Strategy 1: Nearby roots (±1 to ±5)
+    const nearbyOffsets = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
+    nearbyOffsets.sort(() => Math.random() - 0.5);
+
+    for (const offset of nearbyOffsets) {
+      if (options.length >= 4) break;
+      const candidate = root + offset;
+      if (candidate >= range.min && candidate <= range.max && candidate > 0) {
+        if (!options.includes(candidate)) options.push(candidate);
+      }
+    }
+
+    // Strategy 2: Same unit digit roots
+    if (options.length < 4) {
+      const unitDigit = root % 10;
+      const sameUnitCandidates = [];
+      for (let n = range.min; n <= range.max; n++) {
+        if (n % 10 === unitDigit && n !== root) {
+          sameUnitCandidates.push(n);
+        }
+      }
+      sameUnitCandidates.sort(() => Math.random() - 0.5);
+      for (const n of sameUnitCandidates) {
+        if (options.length >= 4) break;
+        if (!options.includes(n)) options.push(n);
+      }
+    }
+
+    // Strategy 3: Roots whose squares are close in magnitude
+    if (options.length < 4) {
+      const square = root * root;
+      const magnitudeRange = Math.max(1, Math.floor(square * 0.15));
+      const minVal = Math.max(1, square - magnitudeRange);
+      const maxVal = square + magnitudeRange;
+      const magnitudeCandidates = [];
+      for (let n = range.min; n <= range.max; n++) {
+        const sq = n * n;
+        if (sq >= minVal && sq <= maxVal && n !== root) {
+          magnitudeCandidates.push(n);
+        }
+      }
+      magnitudeCandidates.sort(() => Math.random() - 0.5);
+      for (const n of magnitudeCandidates) {
+        if (options.length >= 4) break;
+        if (!options.includes(n)) options.push(n);
+      }
+    }
+  }
+
+  // Fallback: if still not enough, fill with random
+  while (options.length < 4) {
+    if (isForward) {
+      const wrong = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+      const wrongAns = wrong * wrong;
+      if (!options.includes(wrongAns)) options.push(wrongAns);
     } else {
-      num = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
-      answer = num;
-      const square = num * num;
-      questionText = `√${square} = ?`;
+      const wrong = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+      if (!options.includes(wrong)) options.push(wrong);
+    }
+  }
 
+  // Shuffle
+  for (let j = options.length - 1; j > 0; j--) {
+    const k = Math.floor(Math.random() * (j + 1));
+    [options[j], options[k]] = [options[k], options[j]];
+  }
+
+  return options;
+}
+
+function generateSquareRandomQuestion() {
+  const range = sqRandRanges[sqRandConfig.digits];
+  let num, answer, questionText, options = [];
+
+  // Randomly pick mode from selected modes for this question
+  const questionMode = sqRandConfig.modes[Math.floor(Math.random() * sqRandConfig.modes.length)];
+  // For this question, determine type: if reverse mode, must be MCQ
+  const questionType = (questionMode === 'reverse') ? 'mcq' : sqRandConfig.type;
+
+  if (questionMode === 'forward') {
+    num = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+    answer = num * num;
+    questionText = `${num}² = ?`;
+
+    // Generate MCQ options for forward mode if type is MCQ
+    if (questionType === 'mcq') {
+      options = generateChallengingOptions(answer, 'forward', range);
+    }
+  } else {
+    num = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+    answer = num;
+    const square = num * num;
+    questionText = `√${square} = ?`;
+
+    if (questionType === 'mcq') {
+      options = generateChallengingOptions(answer, 'reverse', range);
+    } else {
       options = [answer];
       while (options.length < 4) {
         let wrong = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
@@ -218,27 +373,36 @@ function generateSquareRandomQuestions() {
         [options[j], options[k]] = [options[k], options[j]];
       }
     }
+  }
 
-    sqRandSession.questions.push({
-      num: num,
-      answer: answer,
-      questionText: questionText,
-      options: options,
-      mode: questionMode,
-      type: questionType,
-      digits: sqRandConfig.digits,
-      startTime: 0,
-      userAnswer: null,
-      isCorrect: false,
-      timeTaken: 0
-    });
+  return {
+    num: num,
+    answer: answer,
+    questionText: questionText,
+    options: options,
+    mode: questionMode,
+    type: questionType,
+    digits: sqRandConfig.digits,
+    startTime: 0,
+    userAnswer: null,
+    isCorrect: false,
+    timeTaken: 0,
+    answered: false
+  };
+}
+
+function generateInitialQuestions() {
+  sqRandSession.questions = [];
+  // Pre-generate first 5 questions
+  for (let i = 0; i < 5; i++) {
+    sqRandSession.questions.push(generateSquareRandomQuestion());
   }
 }
 
 function nextSquareRandomQuestion() {
-  if (sqRandSession.current >= sqRandSession.questions.length) {
-    finishSquareRandomSession();
-    return;
+  // Generate more questions if needed (keep 5 ahead)
+  while (sqRandSession.questions.length < sqRandSession.current + 5) {
+    sqRandSession.questions.push(generateSquareRandomQuestion());
   }
 
   const q = sqRandSession.questions[sqRandSession.current];
@@ -247,7 +411,7 @@ function nextSquareRandomQuestion() {
   sqRandOptions = q.options;
 
   // Update UI
-  document.getElementById('sq-rand-level').innerText = `Question: ${sqRandSession.current + 1} / ${sqRandSession.questions.length}`;
+  document.getElementById('sq-rand-level').innerText = `Question: ${sqRandSession.current + 1}`;
   document.getElementById('sq-rand-streak').innerText = `Streak: ${sqRandSession.streak}`;
   document.getElementById('sq-rand-question').innerText = q.questionText;
   document.getElementById('sq-rand-feedback').innerText = '';
@@ -259,7 +423,7 @@ function nextSquareRandomQuestion() {
   document.getElementById('sq-rand-options').style.display = 'none';
   document.getElementById('sq-rand-numpad').style.display = 'none';
 
-  if (q.type === 'input' || q.mode === 'forward') {
+  if (q.type === 'input') {
     document.getElementById('sq-rand-input-mode').style.display = 'flex';
     document.getElementById('sq-rand-numpad').style.display = 'grid';
   } else {
@@ -267,7 +431,10 @@ function nextSquareRandomQuestion() {
     renderSquareRandomMCQ();
   }
 
-  // Start timer
+  updateNavigationButtons();
+
+  // Mark question as ready, timer will start on user interaction
+  sqRandSession.questionReady = true;
   q.startTime = Date.now();
   startSquareRandomTimer();
 }
@@ -277,9 +444,7 @@ function renderSquareRandomMCQ() {
   container.innerHTML = '';
   sqRandOptions.forEach((opt, idx) => {
     const btn = document.createElement('button');
-    btn.className = 'mcq-option';
-    btn.style.fontSize = '22px';
-    btn.style.padding = '18px';
+    btn.className = 'mcq-option-card';
     btn.innerText = opt;
     btn.onclick = () => selectSquareRandomMCQ(btn, opt);
     container.appendChild(btn);
@@ -288,13 +453,20 @@ function renderSquareRandomMCQ() {
 
 function selectSquareRandomMCQ(btn, selected) {
   const q = sqRandSession.questions[sqRandSession.current];
+  if (q.answered) return; // Prevent double answer
+
   const isCorrect = selected === q.answer;
   q.userAnswer = selected;
   q.isCorrect = isCorrect;
   q.timeTaken = (Date.now() - q.startTime) / 1000;
+  q.answered = true;
+
+  // Stop timer immediately on answer
+  if (sqRandSession.timerInterval) clearInterval(sqRandSession.timerInterval);
+  sqRandSession.questionReady = false;
 
   // Visual feedback
-  const allBtns = document.querySelectorAll('#sq-rand-options .mcq-option');
+  const allBtns = document.querySelectorAll('#sq-rand-options .mcq-option-card');
   allBtns.forEach(b => {
     b.onclick = null;
     b.classList.add('disabled');
@@ -316,6 +488,7 @@ function selectSquareRandomMCQ(btn, selected) {
     document.getElementById('sq-rand-feedback').className = 'feedback-msg feedback-wrong';
   }
 
+  // Auto-advance after 1.5s
   setTimeout(() => {
     sqRandSession.current++;
     nextSquareRandomQuestion();
@@ -328,10 +501,17 @@ function checkSquareRandomAnswer() {
   if (userVal === '') return;
 
   const q = sqRandSession.questions[sqRandSession.current];
+  if (q.answered) return; // Prevent double answer
+
   const isCorrect = parseInt(userVal) === q.answer;
   q.userAnswer = parseInt(userVal);
   q.isCorrect = isCorrect;
   q.timeTaken = (Date.now() - q.startTime) / 1000;
+  q.answered = true;
+
+  // Stop timer immediately on answer
+  if (sqRandSession.timerInterval) clearInterval(sqRandSession.timerInterval);
+  sqRandSession.questionReady = false;
 
   if (isCorrect) {
     sqRandSession.correct++;
@@ -348,8 +528,8 @@ function checkSquareRandomAnswer() {
     input.classList.add('error');
   }
 
+  // Auto-advance after 1.5s
   setTimeout(() => {
-    input.classList.remove('correct', 'error');
     sqRandSession.current++;
     nextSquareRandomQuestion();
   }, 1500);
@@ -361,27 +541,61 @@ function typeSquareRand(action) {
 
   if (action === 'clear') {
     input.value = '';
+    input.classList.remove('correct', 'error');
   } else if (action === 'back') {
     input.value = input.value.slice(0, -1);
+    input.classList.remove('correct', 'error');
   } else {
     input.value += action;
+    input.classList.remove('correct', 'error');
   }
 }
+
+// Keyboard handler for input mode (Type Answer)
+document.addEventListener('keydown', (e) => {
+  // Only handle when in input mode (not MCQ)
+  const inputMode = document.getElementById('sq-rand-input-mode');
+  const isInputMode = inputMode && inputMode.style.display !== 'none';
+  const input = document.getElementById('sq-rand-answer');
+
+  if (!isInputMode || !input) return;
+
+  if (e.key >= '0' && e.key <= '9') {
+    e.preventDefault();
+    input.value += e.key;
+    input.classList.remove('correct', 'error');
+  } else if (e.key === 'Backspace') {
+    e.preventDefault();
+    input.value = input.value.slice(0, -1);
+    input.classList.remove('correct', 'error');
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    input.value = '';
+    input.classList.remove('correct', 'error');
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    checkSquareRandomAnswer();
+  }
+});
 
 function startSquareRandomTimer() {
   if (sqRandSession.timerInterval) clearInterval(sqRandSession.timerInterval);
   sqRandSession.timerInterval = setInterval(() => {
-    const elapsed = Math.floor((Date.now() - sqRandCurrentQuestion.startTime) / 1000);
-    document.getElementById('sq-rand-timer').innerText = `⏱️ ${elapsed}s`;
+    if (sqRandSession.questionReady && sqRandCurrentQuestion) {
+      const elapsed = Math.floor((Date.now() - sqRandCurrentQuestion.startTime) / 1000);
+      document.getElementById('sq-rand-timer').innerText = `⏱️ ${elapsed}s`;
+    }
   }, 1000);
 }
 
 function finishSquareRandomSession() {
   if (sqRandSession.timerInterval) clearInterval(sqRandSession.timerInterval);
 
+  // Only count answered questions
+  const answeredQuestions = sqRandSession.questions.filter(q => q.answered);
   const totalTime = Math.floor((Date.now() - sqRandSession.startTime) / 1000);
-  const accuracy = ((sqRandSession.correct / sqRandSession.questions.length) * 100).toFixed(1);
-  const avgTime = (sqRandSession.questions.reduce((sum, q) => sum + (q.timeTaken || 0), 0) / sqRandSession.questions.length).toFixed(1);
+  const accuracy = answeredQuestions.length > 0 ? ((sqRandSession.correct / answeredQuestions.length) * 100).toFixed(1) : 0;
+  const avgTime = answeredQuestions.length > 0 ? (answeredQuestions.reduce((sum, q) => sum + (q.timeTaken || 0), 0) / answeredQuestions.length).toFixed(1) : 0;
 
   // Save session
   saveSquareRandomSession();
@@ -390,8 +604,8 @@ function finishSquareRandomSession() {
   document.getElementById('sq-rand-question').innerHTML = `
     <div style="font-size:20px; line-height:2;">
       <strong>Session Complete!</strong><br>
-      Score: ${sqRandSession.correct} / ${sqRandSession.questions.length} (${accuracy}%)<br>
-      Total Time: ${totalTime}s | Avg: ${avgTime}s/q<br>
+      Answered: ${sqRandSession.correct} / ${answeredQuestions.length} (${accuracy}%)<br>
+      Total Questions: ${sqRandSession.current + 1} | Total Time: ${totalTime}s | Avg: ${avgTime}s/q<br>
       Best Streak: ${Math.max(...sqRandSession.questions.map((_, i) => {
         let s = 0, max = 0;
         for (let j = 0; j <= i; j++) {
@@ -411,6 +625,94 @@ function finishSquareRandomSession() {
     resetSquareRandom();
     switchSquareTab('square-analytics');
   }, 4000);
+}
+
+// ============================================
+// NAVIGATION & REVIEW
+// ============================================
+
+function goToPrevSquareQuestion() {
+  if (sqRandSession.current > 0) {
+    // Stop current timer
+    if (sqRandSession.timerInterval) clearInterval(sqRandSession.timerInterval);
+    sqRandSession.current--;
+    nextSquareRandomQuestion();
+  }
+}
+
+function goToNextSquareQuestion() {
+  // Stop current timer
+  if (sqRandSession.timerInterval) clearInterval(sqRandSession.timerInterval);
+
+  // If current question not answered, mark as skipped
+  const currentQ = sqRandSession.questions[sqRandSession.current];
+  if (currentQ && !currentQ.answered) {
+    currentQ.skipped = true;
+  }
+
+  sqRandSession.current++;
+  nextSquareRandomQuestion();
+}
+
+function updateNavigationButtons() {
+  const prevBtn = document.getElementById('sq-rand-prev-btn');
+  const nextBtn = document.getElementById('sq-rand-next-btn');
+
+  if (prevBtn) {
+    prevBtn.disabled = sqRandSession.current === 0;
+    prevBtn.style.opacity = sqRandSession.current === 0 ? '0.5' : '1';
+  }
+  if (nextBtn) {
+    // Always enabled for unlimited questions - useful when navigating back
+    nextBtn.disabled = false;
+    nextBtn.style.opacity = '1';
+  }
+}
+
+function showSquareQuestionReview() {
+  const modal = document.getElementById('sq-rand-review-modal');
+  const body = document.getElementById('sq-rand-review-body');
+  if (!modal || !body) return;
+
+  let html = '';
+  sqRandSession.questions.forEach((q, i) => {
+    const isCurrent = i === sqRandSession.current;
+    const status = q.answered ? (q.isCorrect ? 'correct' : 'wrong') : (q.skipped ? 'skipped' : 'pending');
+    const statusText = q.answered ? (q.isCorrect ? '✅ Correct' : '❌ Wrong') : (q.skipped ? '⏭️ Skipped' : '⏳ Pending');
+    const statusClass = q.answered ? (q.isCorrect ? 'correct' : 'wrong') : (q.skipped ? 'skipped' : 'pending');
+
+    html += `
+      <div class="review-question ${isCurrent ? 'current' : ''}">
+        <div class="review-question-header">
+          <span class="review-question-num">Q${i + 1}${isCurrent ? ' (Current)' : ''}</span>
+          <span class="review-question-status ${statusClass}">
+            <span class="status-icon">${statusText.split(' ')[0]}</span>
+            <span>${statusText.split(' ').slice(1).join(' ')}</span>
+          </span>
+        </div>
+        <div class="review-question-text">${q.questionText}</div>
+        <div class="review-question-answer">
+          ${q.answered ? `
+            <span class="your-answer">Your: ${q.userAnswer}</span>
+            <span class="correct-answer">Correct: ${q.answer}</span>
+            <span class="time-taken">${q.timeTaken.toFixed(1)}s</span>
+          ` : q.skipped ? `
+            <span class="correct-answer">Correct: ${q.answer}</span>
+          ` : `
+            <span class="time-taken">Not answered yet</span>
+          `}
+        </div>
+      </div>
+    `;
+  });
+
+  body.innerHTML = html;
+  modal.style.display = 'flex';
+}
+
+function hideSquareQuestionReview() {
+  const modal = document.getElementById('sq-rand-review-modal');
+  if (modal) modal.style.display = 'none';
 }
 
 // ============================================
