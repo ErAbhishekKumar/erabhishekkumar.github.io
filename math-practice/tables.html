@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiplication Tables (1-40)</title>
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="site-responsive.css">
+  <style>
+    /* Modern Tables Specific Styles */
+    .tables-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .tables-header h2 {
+      margin: 0;
+      color: #333;
+      font-size: 24px;
+    }
+
+    .progress-bar-container {
+      flex: 1;
+      min-width: 200px;
+      height: 8px;
+      background: #e9ecef;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #007bff, #28a745);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      color: #6c757d;
+      margin-top: 5px;
+      text-align: right;
+    }
+
+    .table-wrapper-modern {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      border: 1px solid #e9ecef;
+    }
+
+    .tables-scroll-wrapper {
+      overflow-x: auto;
+      overflow-y: visible;
+    }
+
+    #math-table-modern {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 2400px; /* 40 columns * 60px */
+    }
+
+    #math-table-modern thead {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    #math-table-modern th.control-cell {
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      padding: 12px 8px;
+      border-bottom: 2px solid #dee2e6;
+      border-right: 1px solid #dee2e6;
+      text-align: center;
+      min-width: 60px;
+      max-width: 60px;
+    }
+
+    #math-table-modern th.control-cell:last-child {
+      border-right: none;
+    }
+
+    .table-header-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #495057;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .col-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .col-btn {
+      padding: 5px 8px;
+      font-size: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+      width: 100%;
+    }
+
+    .col-btn.fill {
+      background: linear-gradient(135deg, #28a745, #20c997);
+      color: white;
+    }
+
+    .col-btn.fill:hover {
+      background: linear-gradient(135deg, #218838, #1aa179);
+      transform: scale(1.05);
+    }
+
+    .col-btn.clear {
+      background: linear-gradient(135deg, #dc3545, #e83e8e);
+      color: white;
+    }
+
+    .col-btn.clear:hover {
+      background: linear-gradient(135deg, #c82333, #d63384);
+      transform: scale(1.05);
+    }
+
+    .col-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #math-table-modern tbody tr {
+      transition: background 0.2s;
+    }
+
+    #math-table-modern tbody tr:nth-child(even) {
+      background: #fafbfc;
+    }
+
+    #math-table-modern tbody tr:hover {
+      background: #f0f7ff;
+    }
+
+    #math-table-modern td {
+      padding: 8px 6px;
+      border-right: 1px solid #e9ecef;
+      border-bottom: 1px solid #f1f3f5;
+      text-align: center;
+      min-width: 60px;
+      max-width: 60px;
+      vertical-align: middle;
+    }
+
+    #math-table-modern td:last-child {
+      border-right: none;
+    }
+
+    .cell-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .multiplication-label {
+      font-size: 11px;
+      color: #868e96;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .table-input-modern {
+      width: 48px;
+      height: 36px;
+      padding: 0 8px;
+      font-size: 16px;
+      font-weight: 600;
+      text-align: center;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      outline: none;
+      transition: all 0.2s;
+      background: white;
+      color: #333;
+      -moz-appearance: textfield;
+    }
+
+    .table-input-modern::-webkit-outer-spin-button,
+    .table-input-modern::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .table-input-modern:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+      background: #f8fbff;
+    }
+
+    .table-input-modern.correct {
+      border-color: #28a745;
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .table-input-modern.error {
+      border-color: #dc3545;
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .table-input-modern.partial {
+      border-color: #ffc107;
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .table-input-modern.filled {
+      border-color: #007bff;
+      background: #f0f7ff;
+      color: #007bff;
+    }
+
+    /* Column progress indicators */
+    .col-progress {
+      height: 3px;
+      background: #e9ecef;
+      border-radius: 0 0 8px 8px;
+      margin: 0 6px 6px;
+      overflow: hidden;
+    }
+
+    .col-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #007bff, #28a745);
+      border-radius: 0 0 8px 8px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    /* Stats Summary */
+    .stats-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+      padding: 16px;
+      background: linear-gradient(135deg, #f8f9fa, #fff);
+      border-radius: 12px;
+      border: 1px solid #e9ecef;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 8px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .stat-value.attempted { color: #007bff; }
+    .stat-value.correct { color: #28a745; }
+    .stat-value.accuracy { color: #6f42c1; }
+
+    .stat-label {
+      font-size: 11px;
+      color: #6c757d;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+
+    /* Keyboard hint */
+    .keyboard-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #e7f3ff;
+      border: 1px solid #b6d4fe;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #084298;
+      margin-top: 10px;
+    }
+
+    .keyboard-hint kbd {
+      background: white;
+      border: 1px solid #b6d4fe;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      #math-table-modern {
+        min-width: 100%;
+      }
+
+      .table-input-modern {
+        width: 40px;
+        height: 32px;
+        font-size: 14px;
+      }
+
+      .multiplication-label {
+        font-size: 10px;
+      }
+
+      .col-btn {
+        padding: 4px 6px;
+        font-size: 9px;
+      }
+    }
+
+    /* Print styles */
+    @media print {
+      .header-bar, .tables-header, .btn-group, .keyboard-hint, .col-actions {
+        display: none !important;
+      }
+      .table-wrapper-modern {
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+      .table-input-modern {
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen active">
+    <div class="header-bar">
+      <h2>📊 Multiplication Tables (1-40)</h2>
+      <a href="index.html" class="home-btn">🏠 Home</a>
+    </div>
+
+    <!-- Progress & Stats -->
+    <div class="tables-header">
+      <div>
+        <h2 style="font-size:20px; margin:0;">Tables 1 to 40</h2>
+        <div class="progress-bar-container" id="progress-bar-container">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="progress-text" id="progress-text">0 / 400 cells filled</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button class="btn-main btn-secondary" onclick="clearAllTables()" style="padding:10px 16px; font-size:14px;">🗑️ Clear All</button>
+        <button class="btn-main" onclick="checkTable()" style="padding:10px 16px; font-size:14px;">✅ Check Answers</button>
+      </div>
+    </div>
+
+    <!-- Live Stats -->
+    <div class="stats-summary" id="stats-summary" style="display:none;">
+      <div class="stat-item">
+        <div class="stat-value attempted" id="stat-attempted">0</div>
+        <div class="stat-label">Attempted</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value correct" id="stat-correct">0</div>
+        <div class="stat-label">Correct</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value accuracy" id="stat-accuracy">0%</div>
+        <div class="stat-label">Accuracy</div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper-modern">
+      <div class="tables-scroll-wrapper">
+        <table id="math-table-modern">
+          <thead id="table-header-modern"></thead>
+          <tbody id="table-body-modern"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="keyboard-hint" style="margin-top:15px; text-align:center;">
+      <kbd>Tab</bd> / <kbd>Shift+Tab</kbd> = Navigate &nbsp;|&nbsp;
+      <kbd>0-9</kbd> = Type answer &nbsp;|&nbsp;
+      <kbd>Enter</kbd> = Submit check &nbsp;|&nbsp;
+      <kbd>Backspace</kbd> = Delete
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script>
+    const totalRows = 10;
+    const totalCols = 40;
+    let tableSessionStart = Date.now();
+
+    // Initialize Table
+    function initTable() {
+      const headerRow = document.getElementById('table-header-modern');
+      const tableBody = document.getElementById('table-body-modern');
+
+      // Create Control Header with Fill/Clear per column
+      let controlsHtml = '<tr>';
+      for (let j = 1; j <= totalCols; j++) {
+        controlsHtml += `
+          <th class="control-cell" data-col="${j}">
+            <div class="table-header-label">Table ${j}</div>
+            <div class="col-actions">
+              <button class="col-btn fill" onclick="fillCol(${j})" title="Fill Table ${j}">Fill</button>
+              <button class="col-btn clear" onclick="clearCol(${j})" title="Clear Table ${j}">Clear</button>
+            </div>
+            <div class="col-progress"><div class="col-progress-bar" id="col-progress-${j}"></div></div>
+          </th>`;
+      }
+      controlsHtml += '</tr>';
+      headerRow.innerHTML = controlsHtml;
+
+      // Create Input Rows
+      let bodyHtml = '';
+      for (let i = 1; i <= totalRows; i++) {
+        bodyHtml += '<tr>';
+        for (let j = 1; j <= totalCols; j++) {
+          const tabIndex = ((j - 1) * totalRows) + i;
+          bodyHtml += `
+            <td>
+              <div class="cell-content">
+                <span class="multiplication-label">${j} × ${i}</span>
+                <input type="number"
+                       id="cell-${j}-${i}"
+                       tabindex="${tabIndex}"
+                       data-ans="${j * i}"
+                       data-col="${j}"
+                       class="table-input-modern"
+                       oninput="validateTableInput(this)"
+                       onfocus="this.select()"
+                       onwheel="event.preventDefault()"
+                       autocomplete="off">
+              </div>
+            </td>`;
+        }
+        bodyHtml += '</tr>';
+      }
+      tableBody.innerHTML = bodyHtml;
+
+      // Initialize column progress tracking
+      updateAllColumnProgress();
+      updateGlobalProgress();
+    }
+
+    // Validate input (real-time)
+    function validateTableInput(el) {
+      const userVal = el.value;
+      const correctVal = el.getAttribute('data-ans');
+      const col = el.getAttribute('data-col');
+
+      // Remove all state classes first
+      el.classList.remove('error', 'correct', 'partial', 'filled');
+
+      if (userVal === "") {
+        updateColumnProgress(col);
+        updateGlobalProgress();
+        return;
+      }
+
+      if (userVal.length < correctVal.length) {
+        // Partial input
+        el.classList.add('partial');
+      } else if (userVal === correctVal) {
+        // Correct
+        el.classList.add('correct');
+        MathPractice.updateDailyStats('Multiplication Tables', true);
+      } else if (userVal.length >= correctVal.length) {
+        // Wrong complete answer
+        el.classList.add('error');
+        MathPractice.updateDailyStats('Multiplication Tables', false);
+      } else {
+        // Still typing
+        el.classList.add('partial');
+      }
+
+      updateColumnProgress(col);
+      updateGlobalProgress();
+      updateStatsSummary();
+    }
+
+    // Fill specific column
+    function fillCol(colNum) {
+      let filled = 0;
+      for (let i = 1; i <= totalRows; i++) {
+        const input = document.getElementById(`cell-${colNum}-${i}`);
+        if (input && input.value === "") {
+          input.value = input.getAttribute('data-ans');
+          input.classList.remove('error', 'partial');
+          input.classList.add('filled');
+          filled++;
+        }
+      }
+      updateColumnProgress(colNum);
+      updateGlobalProgress();
+      updateStatsSummary();
+
+      // Visual feedback on button
+      const btn = document.querySelector(`th[data-col="${colNum}"] .col-btn.fill`);
+      if (btn) {
+        btn.textContent = 'Filled!';
+        btn.disabled = true;
+        setTimeout(() => {
+          btn.textContent = 'Fill';
+          btn.disabled = false;
+        }, 1000);
+      }
+    }
+
+    // Clear specific column
+    function clearCol(colNum) {
+      for (let i = 1; i <= totalRows; i++) {
+        const input = document.getElementById(`cell-${colNum}-${i}`);
+        if (input) {
+          input.value = '';
+          input.classList.remove('error', 'correct', 'partial', 'filled');
+        }
+      }
+      updateColumnProgress(colNum);
+      updateGlobalProgress();
+      updateStatsSummary();
+
+      // Visual feedback on button
+      const btn = document.querySelector(`th[data-col="${colNum}"] .col-btn.clear`);
+      if (btn) {
+        btn.textContent = 'Cleared!';
+        btn.disabled = true;
+        setTimeout(() => {
+          btn.textContent = 'Clear';
+          btn.disabled = false;
+        }, 1000);
+      }
+    }
+
+    // Update progress for a single column
+    function updateColumnProgress(colNum) {
+      let filled = 0, correct = 0;
+      for (let i = 1; i <= totalRows; i++) {
+        const input = document.getElementById(`cell-${colNum}-${i}`);
+        if (input && input.value !== "") {
+          filled++;
+          if (input.classList.contains('correct')) correct++;
+        }
+      }
+
+      const progressBar = document.getElementById(`col-progress-${colNum}`);
+      if (progressBar) {
+        const pct = (filled / totalRows) * 100;
+        progressBar.style.width = pct + '%';
+        if (correct === totalRows && filled === totalRows) {
+          progressBar.style.background = 'linear-gradient(90deg, #28a745, #20c997)';
+        } else if (filled > 0) {
+          progressBar.style.background = 'linear-gradient(90deg, #007bff, #28a745)';
+        } else {
+          progressBar.style.background = '#e9ecef';
+        }
+      }
+    }
+
+    function updateAllColumnProgress() {
+      for (let j = 1; j <= totalCols; j++) {
+        updateColumnProgress(j);
+      }
+    }
+
+    // Update global progress bar
+    function updateGlobalProgress() {
+      let totalFilled = 0, totalCorrect = 0, totalAttempted = 0;
+      const inputs = document.querySelectorAll('.table-input-modern');
+
+      inputs.forEach(input => {
+        if (input.value !== "") {
+          totalFilled++;
+          totalAttempted++;
+          if (input.classList.contains('correct')) totalCorrect++;
+        }
+      });
+
+      const totalCells = totalRows * totalCols;
+      const pct = (totalFilled / totalCells) * 100;
+
+      const progressBar = document.getElementById('progress-bar');
+      const progressText = document.getElementById('progress-text');
+
+      if (progressBar) progressBar.style.width = pct + '%';
+      if (progressText) progressText.textContent = `${totalFilled} / ${totalCells} cells filled (${totalCorrect} correct)`;
+    }
+
+    // Update stats summary
+    function updateStatsSummary() {
+      let totalFilled = 0, totalCorrect = 0;
+      const inputs = document.querySelectorAll('.table-input-modern');
+
+      inputs.forEach(input => {
+        if (input.value !== "") {
+          totalFilled++;
+          if (input.classList.contains('correct')) totalCorrect++;
+        }
+      });
+
+      const summary = document.getElementById('stats-summary');
+      if (summary) {
+        if (totalFilled > 0) {
+          summary.style.display = 'grid';
+        } else {
+          summary.style.display = 'none';
+        }
+      }
+
+      document.getElementById('stat-attempted').textContent = totalFilled;
+      document.getElementById('stat-correct').textContent = totalCorrect;
+      document.getElementById('stat-accuracy').textContent = totalFilled > 0 ? Math.round((totalCorrect / totalFilled) * 100) + '%' : '0%';
+    }
+
+    // Check all answers
+    function checkTable() {
+      const inputs = document.querySelectorAll('.table-input-modern');
+      let correctCount = 0;
+      let totalAttempted = 0;
+
+      inputs.forEach(input => {
+        if (input.value === "") return;
+        totalAttempted++;
+        const userVal = parseInt(input.value);
+        const correctVal = parseInt(input.getAttribute('data-ans'));
+
+        input.classList.remove('partial');
+
+        if (userVal !== correctVal) {
+          input.classList.remove('correct');
+          input.classList.add('error');
+        } else {
+          input.classList.remove('error');
+          input.classList.add('correct');
+          correctCount++;
+        }
+      });
+
+      updateAllColumnProgress();
+      updateGlobalProgress();
+      updateStatsSummary();
+
+      if (totalAttempted > 0) {
+        const accuracy = ((correctCount / totalAttempted) * 100).toFixed(1);
+        MathPractice.saveSessionAnalytics('Multiplication Tables', {
+          attempted: totalAttempted,
+          correct: correctCount,
+          accuracy: parseFloat(accuracy),
+          timeSpent: Math.floor((Date.now() - tableSessionStart) / 1000)
+        });
+        tableSessionStart = Date.now(); // Reset for next session
+
+        // Show feedback
+        const feedback = document.createElement('div');
+        feedback.className = accuracy >= 80 ? 'feedback-msg feedback-correct' : accuracy >= 60 ? 'feedback-msg feedback-warning' : 'feedback-msg feedback-wrong';
+        feedback.style.cssText = 'position:fixed; top:80px; left:50%; transform:translateX(-50%); z-index:1000; padding:12px 24px; border-radius:8px; font-weight:600; box-shadow:0 4px 20px rgba(0,0,0,0.15); animation:slideDown 0.3s ease;';
+        feedback.innerHTML = accuracy >= 80
+          ? `🎉 Excellent! ${accuracy}% accuracy (${correctCount}/${totalAttempted})`
+          : accuracy >= 60
+            ? `👍 Good! ${accuracy}% accuracy (${correctCount}/${totalAttempted})`
+            : `📝 Keep practicing! ${accuracy}% accuracy (${correctCount}/${totalAttempted})`;
+        document.body.appendChild(feedback);
+        setTimeout(() => feedback.remove(), 3000);
+      }
+    }
+
+    // Clear all tables
+    function clearAllTables() {
+      const inputs = document.querySelectorAll('.table-input-modern');
+      inputs.forEach(input => {
+        input.value = '';
+        input.classList.remove('error', 'correct', 'partial', 'filled');
+      });
+      updateAllColumnProgress();
+      updateGlobalProgress();
+      updateStatsSummary();
+
+      // Reset session timer
+      tableSessionStart = Date.now();
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      const activeInput = document.querySelector('.table-input-modern:focus');
+      if (!activeInput) return;
+
+      const currentId = activeInput.id; // cell-{col}-{row}
+      const match = currentId.match(/cell-(\d+)-(\d+)/);
+      if (!match) return;
+
+      let col = parseInt(match[1]);
+      let row = parseInt(match[2]);
+
+      if (e.key === 'Tab' && !e.shiftKey) {
+        e.preventDefault();
+        // Tab = Move DOWN within same column (table)
+        row++;
+        if (row > totalRows) {
+          // Reached bottom of table, move to next table (column)
+          row = 1;
+          col++;
+          if (col > totalCols) col = 1;
+        }
+        const next = document.getElementById(`cell-${col}-${row}`);
+        if (next) next.focus();
+      } else if (e.key === 'Tab' && e.shiftKey) {
+        e.preventDefault();
+        // Shift+Tab = Move UP within same column (table)
+        row--;
+        if (row < 1) {
+          // Reached top of table, move to previous table (column)
+          row = totalRows;
+          col--;
+          if (col < 1) col = totalCols;
+        }
+        const prev = document.getElementById(`cell-${col}-${row}`);
+        if (prev) prev.focus();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        // Right Arrow = Next table (column), same row
+        col++;
+        if (col > totalCols) col = 1;
+        const next = document.getElementById(`cell-${col}-${row}`);
+        if (next) next.focus();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        // Left Arrow = Previous table (column), same row
+        col--;
+        if (col < 1) col = totalCols;
+        const prev = document.getElementById(`cell-${col}-${row}`);
+        if (prev) prev.focus();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        // Down Arrow = Move DOWN within same column (same as Tab)
+        row++;
+        if (row > totalRows) {
+          row = 1;
+          col++;
+          if (col > totalCols) col = 1;
+        }
+        const next = document.getElementById(`cell-${col}-${row}`);
+        if (next) next.focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        // Up Arrow = Move UP within same column
+        row--;
+        if (row < 1) {
+          row = totalRows;
+          col--;
+          if (col < 1) col = totalCols;
+        }
+        const prev = document.getElementById(`cell-${col}-${row}`);
+        if (prev) prev.focus();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        checkTable();
+      }
+    });
+
+    // Initialize on load
+    initTable();
+  </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Percentage & Fractions</title>
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="site-responsive.css">
+</head>
+<body>
+  <div class="screen active">
+    <div class="header-bar">
+      <h2>% Fractions & Percentages</h2>
+      <a href="index.html" class="home-btn">🏠 Home</a>
+    </div>
+
+    <div class="config-panel" style="max-width:500px; margin:0 auto; text-align:center;">
+      <div class="question-box" id="fraction-q"></div>
+
+      <input type="text" id="fraction-answer" placeholder="?" readonly style="font-size:28px; padding:15px; width:160px; text-align:center; border:3px solid #007bff; border-radius:10px; background:#f0f7ff; color:#007bff; font-weight:bold; margin:15px 0;">
+
+      <div class="numpad" id="fraction-numpad">
+        <button class="num-btn" onclick="typeFraction('1')">1</button>
+        <button class="num-btn" onclick="typeFraction('2')">2</button>
+        <button class="num-btn" onclick="typeFraction('3')">3</button>
+        <button class="num-btn" onclick="typeFraction('4')">4</button>
+        <button class="num-btn" onclick="typeFraction('5')">5</button>
+        <button class="num-btn" onclick="typeFraction('6')">6</button>
+        <button class="num-btn" onclick="typeFraction('7')">7</button>
+        <button class="num-btn" onclick="typeFraction('8')">8</button>
+        <button class="num-btn" onclick="typeFraction('9')">9</button>
+        <button class="num-btn action-btn" onclick="typeFraction('clear')">AC</button>
+        <button class="num-btn" onclick="typeFraction('0')">0</button>
+        <button class="num-btn action-btn" onclick="typeFraction('back')">⌫</button>
+        <button class="num-btn submit-btn" onclick="checkFraction()">Submit</button>
+      </div>
+
+      <div id="fraction-feedback" class="feedback-msg"></div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="fractions.js"></script>
+  <script>
+    // Initialize
+    startFraction();
+    MathPractice.setupKeyboardHandler('fraction-answer', checkFraction);
+  </script>
+</body>
+</html>

@@ -4,7 +4,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  </script>
   <!-- Meta Tags -->
   <meta name="google-site-verification" content="IrNwqZseywnZinPv4xz34hKzvnOKzsMZ0o7QVeiywc0">
   <meta name="google-site-verification" content="D1snizFbH-3P8XKUzq-WXkrtRajZFyMj_qcNVDqTXLY" />
@@ -335,6 +334,10 @@
       <button class="home-btn" onclick="showScreen('main-menu')">Home Menu</button>
     </div>
     <div id="cube-container" class="practice-grid"></div>
+    <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+      <button class="btn-main" onclick="checkAnswers('cube-input')">✅ Check All Answers</button>
+      <button class="btn-main" style="background:#6c757d;" onclick="clearAll('cube-input')">🗑️ Clear All</button>
+    </div>
   </div>
 
   <div id="letter-module" class="screen">
@@ -430,17 +433,371 @@
         </tbody>
       </table>
     </div>
+    <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+      <button class="btn-main" onclick="checkTable()">✅ Check All Answers</button>
+      <button class="btn-main" style="background:#6c757d;" onclick="clearAllTables()">🗑️ Clear All</button>
+    </div>
 
 
   </div>
 
   <div id="square-module" class="screen">
     <div class="header-bar">
-      <h2>Squares Practice (2-100)</h2>
+      <h2>Squares Practice</h2>
       <button class="home-btn" onclick="showScreen('main-menu')">Home Menu</button>
     </div>
-    <div id="square-container" class="practice-grid"></div>
 
+    <!-- Tab Navigation -->
+    <div class="tab-bar" style="display:flex; gap:5px; margin-bottom:15px; border-bottom:2px solid #dee2e6; padding-bottom:5px;">
+      <button class="tab-btn active" data-tab="square-default" onclick="switchSquareTab('square-default')" style="flex:1; padding:12px; background:#007bff; color:white; border:none; border-radius:8px 8px 0 0; font-weight:bold; cursor:pointer;">📋 Default (2-100)</button>
+      <button class="tab-btn" data-tab="square-random" onclick="switchSquareTab('square-random')" style="flex:1; padding:12px; background:#f8f9fa; color:#333; border:none; border-radius:8px 8px 0 0; font-weight:bold; cursor:pointer;">🎲 Practice Random</button>
+      <button class="tab-btn" data-tab="square-learnings" onclick="switchSquareTab('square-learnings')" style="flex:1; padding:12px; background:#f8f9fa; color:#333; border:none; border-radius:8px 8px 0 0; font-weight:bold; cursor:pointer;">🧠 Learnings</button>
+      <button class="tab-btn" data-tab="square-analytics" onclick="switchSquareTab('square-analytics')" style="flex:1; padding:12px; background:#f8f9fa; color:#333; border:none; border-radius:8px 8px 0 0; font-weight:bold; cursor:pointer;">📊 Analytics</button>
+    </div>
+
+    <!-- Default Tab -->
+    <div id="square-default" class="tab-content active">
+      <div id="square-container" class="practice-grid"></div>
+      <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn-main" onclick="checkAnswers('square-input')">✅ Check All Answers</button>
+        <button class="btn-main" style="background:#6c757d;" onclick="clearAll('square-input')">🗑️ Clear All</button>
+      </div>
+    </div>
+
+    <!-- Practice Random Tab -->
+    <div id="square-random" class="tab-content" style="display:none;">
+      <div class="config-panel" style="background:white; padding:20px; border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,0.08); margin-bottom:20px;">
+        <h3 style="margin-top:0; color:#333;">⚙️ Practice Configuration</h3>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px; margin-bottom:15px;">
+          <div>
+            <label style="display:block; font-weight:bold; margin-bottom:5px;">🔢 Number of Digits</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="digit-btn active" data-digits="1" onclick="selectSquareDigits(1)" style="flex:1; min-width:70px; padding:10px; background:#007bff; color:white; border:none; border-radius:8px; cursor:pointer;">1-Digit (2-9)</button>
+              <button class="digit-btn" data-digits="2" onclick="selectSquareDigits(2)" style="flex:1; min-width:70px; padding:10px; background:#f8f9fa; color:#333; border:2px solid #dee2e6; border-radius:8px; cursor:pointer;">2-Digit (10-99)</button>
+              <button class="digit-btn" data-digits="3" onclick="selectSquareDigits(3)" style="flex:1; min-width:70px; padding:10px; background:#f8f9fa; color:#333; border:2px solid #dee2e6; border-radius:8px; cursor:pointer;">3-Digit (100-316)</button>
+              <button class="digit-btn" data-digits="4" onclick="selectSquareDigits(4)" style="flex:1; min-width:70px; padding:10px; background:#f8f9fa; color:#333; border:2px solid #dee2e6; border-radius:8px; cursor:pointer;">4-Digit (1K-3K)</button>
+              <button class="digit-btn" data-digits="5" onclick="selectSquareDigits(5)" style="flex:1; min-width:70px; padding:10px; background:#f8f9fa; color:#333; border:2px solid #dee2e6; border-radius:8px; cursor:pointer;">5-Digit (10K-31K)</button>
+            </div>
+            <small style="color:#6c757d;">Current range: <span id="square-range-display">2-9</span></small>
+          </div>
+
+          <div>
+            <label style="display:block; font-weight:bold; margin-bottom:5px;">🔄 Mode <small style="color:#6c757d; font-weight:normal;">(Select one or both)</small></label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="mode-btn active" data-mode="forward" onclick="toggleSquareMode('forward')" style="flex:1; min-width:140px; padding:10px; background:#28a745; color:white; border:none; border-radius:8px; cursor:pointer;">➡️ Forward (n² = ?)</button>
+              <button class="mode-btn active" data-mode="reverse" onclick="toggleSquareMode('reverse')" style="flex:1; min-width:140px; padding:10px; background:#fd7e14; color:white; border:none; border-radius:8px; cursor:pointer;">⬅️ Reverse (√n = ? MCQ)</button>
+            </div>
+            <small style="color:#6c757d;">Both selected = Random mix</small>
+          </div>
+
+          <div>
+            <label style="display:block; font-weight:bold; margin-bottom:5px;">📝 Question Type</label>
+            <div style="display:flex; gap:8px;">
+              <button class="type-btn active" data-type="input" onclick="selectSquareType('input')" style="flex:1; padding:10px; background:#007bff; color:white; border:none; border-radius:8px; cursor:pointer;">Type Answer</button>
+              <button class="type-btn" data-type="mcq" onclick="selectSquareType('mcq')" style="flex:1; padding:10px; background:#f8f9fa; color:#333; border:2px solid #dee2e6; border-radius:8px; cursor:pointer;">MCQ (4 Options)</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn-main" onclick="startSquareRandom()" style="padding:15px 30px; font-size:18px;">🚀 Start Practice</button>
+          <button class="btn-main" style="background:#6c757d;" onclick="resetSquareRandom()">🔄 Reset</button>
+        </div>
+      </div>
+
+      <div id="square-random-arena" style="display:none;">
+        <div class="session-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+          <div class="level-badge" id="sq-rand-level">Session: 0 / 10</div>
+          <div class="level-badge" style="background:#ffc107; color:#333;" id="sq-rand-streak">Streak: 0</div>
+          <div style="font-weight:bold; color:#dc3545;" id="sq-rand-timer">⏱️ 0s</div>
+        </div>
+
+        <div id="sq-rand-feedback" style="height:30px; font-weight:bold; margin-bottom:15px; text-align:center;"></div>
+
+        <div class="question-box" style="font-size:28px; font-weight:bold; margin:20px auto; padding:25px; background:white; border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,0.05); max-width:500px; text-align:center;" id="sq-rand-question"></div>
+
+        <div id="sq-rand-input-area" style="margin:20px auto; max-width:400px;">
+          <!-- Input mode -->
+          <div id="sq-rand-input-mode" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <input type="text" id="sq-rand-answer" placeholder="?" readonly style="font-size:24px; padding:15px; width:140px; text-align:center; border:3px solid #007bff; border-radius:10px; background:#f0f7ff; color:#007bff; font-weight:bold;">
+          </div>
+          <!-- MCQ mode -->
+          <div id="sq-rand-options" style="display:none; grid-template-columns: repeat(2, 1fr); gap:15px; max-width:500px; margin:0 auto;"></div>
+        </div>
+
+        <div class="numpad" id="sq-rand-numpad" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; max-width:300px; margin:20px auto;">
+          <button class="num-btn" onclick="typeSquareRand('1')">1</button>
+          <button class="num-btn" onclick="typeSquareRand('2')">2</button>
+          <button class="num-btn" onclick="typeSquareRand('3')">3</button>
+          <button class="num-btn" onclick="typeSquareRand('4')">4</button>
+          <button class="num-btn" onclick="typeSquareRand('5')">5</button>
+          <button class="num-btn" onclick="typeSquareRand('6')">6</button>
+          <button class="num-btn" onclick="typeSquareRand('7')">7</button>
+          <button class="num-btn" onclick="typeSquareRand('8')">8</button>
+          <button class="num-btn" onclick="typeSquareRand('9')">9</button>
+          <button class="num-btn action-btn" onclick="typeSquareRand('clear')">AC</button>
+          <button class="num-btn" onclick="typeSquareRand('0')">0</button>
+          <button class="num-btn action-btn" onclick="typeSquareRand('back')">⌫</button>
+          <button class="num-btn submit-btn" onclick="checkSquareRandomAnswer()" style="grid-column:span 3;">Submit Answer</button>
+        </div>
+
+        <button class="home-btn" style="margin-top:20px; background:#6c757d; display:block; width:fit-content; margin-left:auto; margin-right:auto;" onclick="stopSquareRandom()">⏹️ End Session</button>
+      </div>
+    </div>
+
+    <!-- Analytics Tab -->
+    <div id="square-analytics" class="tab-content" style="display:none;">
+      <div id="square-analytics-content">
+        <div style="text-align:center; padding:40px; color:#6c757d;">
+          <div style="font-size:48px; margin-bottom:15px;">📊</div>
+          <h3>No Practice Data Yet</h3>
+          <p>Complete a "Practice Random" session to see your analytics here.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Learnings Tab -->
+    <div id="square-learnings" class="tab-content" style="display:none;">
+      <div style="max-width:800px; margin:0 auto;">
+        <h3 style="color:#333; margin-bottom:5px; text-align:center;">🧠 Square Calculation Tricks & Vedic Math</h3>
+        <p style="color:#6c757d; text-align:center; margin-bottom:25px;">Master these techniques to calculate squares mentally in seconds</p>
+
+        <!-- Trick 1: Numbers ending in 5 -->
+        <div class="trick-card" style="background:white; border:1px solid #e9ecef; border-radius:15px; padding:25px; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+            <div style="background:linear-gradient(135deg,#ff6b6b,#ee5a5a); color:white; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">1</div>
+            <h4 style="margin:0; color:#333;">🎯 Numbers Ending in 5 (Ekadhikena Purvena)</h4>
+          </div>
+          <p style="color:#6c757d; margin-bottom:15px;"><strong>Sutra:</strong> "By one more than the previous one" — For numbers ending in 5, multiply the first digit(s) by itself+1, then append 25.</p>
+
+          <div style="background:#f8f9fa; border-radius:10px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:15px; line-height:2;">
+            <div><strong>Formula:</strong> (a5)² = a × (a+1) | 25</div>
+            <div style="margin-top:10px; color:#28a745;"><strong>Example 35²:</strong> 3 × 4 = 12 → <span style="color:#333;">1225</span></div>
+            <div style="color:#17a2b8;"><strong>Example 125²:</strong> 12 × 13 = 156 → <span style="color:#333;">15625</span></div>
+            <div style="color:#6f42c1;"><strong>Example 205²:</strong> 20 × 21 = 420 → <span style="color:#333;">42025</span></div>
+            <div style="color:#fd7e14;"><strong>Example 995²:</strong> 99 × 100 = 9900 → <span style="color:#333;">990025</span></div>
+          </div>
+
+          <div style="text-align:center;">
+            <button class="btn-main" onclick="testTrickEnding5()" style="padding:10px 20px;">🧪 Try It Yourself</button>
+          </div>
+        </div>
+
+        <!-- Trick 2: Vedic Duplex Method (Vertically & Crosswise) -->
+        <div class="trick-card" style="background:white; border:1px solid #e9ecef; border-radius:15px; padding:25px; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+            <div style="background:linear-gradient(135deg,#4ecdc4,#44a08d); color:white; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">2</div>
+            <h4 style="margin:0; color:#333;">📐 Vedic Duplex Method (Dwandwa Yoga)</h4>
+          </div>
+          <p style="color:#6c757d; margin-bottom:15px;"><strong>Sutra:</strong> "Vertically and Crosswise" — Works for ANY number of digits. Calculate from right to left using duplex (D) values.</p>
+
+          <div style="background:#f8f9fa; border-radius:10px; padding:15px; margin-bottom:15px;">
+            <div style="font-weight:bold; margin-bottom:10px; color:#333;">Duplex Rules:</div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px; font-size:14px; font-family:monospace;">
+              <div style="background:white; padding:10px; border-radius:8px;">D(a) = a²</div>
+              <div style="background:white; padding:10px; border-radius:8px;">D(ab) = 2ab</div>
+              <div style="background:white; padding:10px; border-radius:8px;">D(abc) = 2ac + b²</div>
+              <div style="background:white; padding:10px; border-radius:8px;">D(abcd) = 2ad + 2bc</div>
+              <div style="background:white; padding:10px; border-radius:8px;">D(abcde) = 2ae + 2bd + c²</div>
+            </div>
+          </div>
+
+          <div style="background:#fff3cd; border:1px solid #ffeaa7; border-radius:10px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:14px; line-height:2;">
+            <div style="font-weight:bold; color:#856404; margin-bottom:10px;">Example: 34² (a=3, b=4)</div>
+            <div style="color:#dc3545;">D(4) = 4² = <span style="color:#333;">16</span> → write 6, carry 1</div>
+            <div style="color:#007bff;">D(34) = 2×3×4 = 24 + 1 = <span style="color:#333;">25</span> → write 5, carry 2</div>
+            <div style="color:#28a745;">D(3) = 3² = 9 + 2 = <span style="color:#333;">11</span> → write 11</div>
+            <div style="font-weight:bold; margin-top:8px; color:#333;">Answer: 1156 ✓</div>
+          </div>
+
+          <div style="background:#e7f3ff; border:1px solid #b6d4fe; border-radius:10px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:14px; line-height:2;">
+            <div style="font-weight:bold; color:#084298; margin-bottom:10px;">Example: 132² (a=13, b=2)</div>
+            <div style="color:#dc3545;">D(2) = 2² = <span style="color:#333;">4</span></div>
+            <div style="color:#007bff;">D(13,2) = 2×13×2 = 52 → write 2, carry 5</div>
+            <div style="color:#28a745;">D(13) = 13² = 169 + 5 = <span style="color:#333;">174</span></div>
+            <div style="font-weight:bold; margin-top:8px; color:#333;">Answer: 17424 ✓</div>
+          </div>
+
+          <div style="text-align:center;">
+            <button class="btn-main" onclick="testVedicDuplex()" style="padding:10px 20px;">🧪 Practice Duplex</button>
+          </div>
+        </div>
+
+        <!-- Trick 3: Numbers near base (10, 100, 1000...) -->
+        <div class="trick-card" style="background:white; border:1px solid #e9ecef; border-radius:15px; padding:25px; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+            <div style="background:linear-gradient(135deg,#a855f7,#9333ea); color:white; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">3</div>
+            <h4 style="margin:0; color:#333;">🎯 Numbers Near Base (Yavadunam Tavadunikritya)</h4>
+          </div>
+          <p style="color:#6c757d; margin-bottom:15px;"><strong>Sutra:</strong> "Whatever the deficiency, lessen by that amount" — For numbers near 10, 100, 1000, etc.</p>
+
+          <div style="background:#f8f9fa; border-radius:10px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:15px; line-height:2;">
+            <div><strong>Rule:</strong> Deficiency = Base - Number</div>
+            <div><strong>Left side:</strong> Number - Deficiency (or Number + Surplus)</div>
+            <div><strong>Right side:</strong> Deficiency² (or Surplus²) — same digits as zeros in base</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:15px;">
+            <div style="background:#fff3cd; border:1px solid #ffeaa7; border-radius:10px; padding:15px;">
+              <div style="font-weight:bold; color:#856404; margin-bottom:10px;">Below Base (Deficiency)</div>
+              <div style="font-family:monospace; font-size:14px; line-height:2; color:#333;">
+                <strong>97² (Base 100)</strong><br>
+                Deficiency = 3<br>
+                Left: 97 - 3 = 94<br>
+                Right: 3² = 09<br>
+                <span style="color:#28a745; font-weight:bold;">Answer: 9409</span>
+              </div>
+            </div>
+            <div style="background:#e7f3ff; border:1px solid #b6d4fe; border-radius:10px; padding:15px;">
+              <div style="font-weight:bold; color:#084298; margin-bottom:10px;">Above Base (Surplus)</div>
+              <div style="font-family:monospace; font-size:14px; line-height:2; color:#333;">
+                <strong>103² (Base 100)</strong><br>
+                Surplus = 3<br>
+                Left: 103 + 3 = 106<br>
+                Right: 3² = 09<br>
+                <span style="color:#28a745; font-weight:bold;">Answer: 10609</span>
+              </div>
+            </div>
+            <div style="background:#d4edda; border:1px solid #c3e6cb; border-radius:10px; padding:15px;">
+              <div style="font-weight:bold; color:#155724; margin-bottom:10px;">Larger Base (1000)</div>
+              <div style="font-family:monospace; font-size:14px; line-height:2; color:#333;">
+                <strong>997² (Base 1000)</strong><br>
+                Deficiency = 3<br>
+                Left: 997 - 3 = 994<br>
+                Right: 3² = 009<br>
+                <span style="color:#28a745; font-weight:bold;">Answer: 994009</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align:center; margin-top:15px;">
+            <button class="btn-main" onclick="testNearBase()" style="padding:10px 20px;">🧪 Practice Near Base</button>
+          </div>
+        </div>
+
+        <!-- Trick 4: Squaring numbers with same digits -->
+        <div class="trick-card" style="background:white; border:1px solid #e9ecef; border-radius:15px; padding:25px; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+            <div style="background:linear-gradient(135deg,#f093fb,#f5576c); color:white; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">4</div>
+            <h4 style="margin:0; color:#333;">✨ Special Patterns</h4>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:15px;">
+            <div style="background:#f8f9fa; border-radius:10px; padding:15px; border-left:4px solid #6f42c1;">
+              <div style="font-weight:bold; color:#6f42c1; margin-bottom:8px;">Repeating Digits (11, 111, 1111...)</div>
+              <div style="font-family:monospace; font-size:13px; line-height:1.8; color:#333;">
+                11² = 121<br>
+                111² = 12321<br>
+                1111² = 1234321<br>
+                11111² = 123454321<br>
+                <span style="color:#28a745;">Pattern: 123...n...321</span>
+              </div>
+            </div>
+            <div style="background:#f8f9fa; border-radius:10px; padding:15px; border-left:4px solid #fd7e14;">
+              <div style="font-weight:bold; color:#fd7e14; margin-bottom:8px;">All 9s (9, 99, 999...)</div>
+              <div style="font-family:monospace; font-size:13px; line-height:1.8; color:#333;">
+                9² = 81<br>
+                99² = 9801<br>
+                999² = 998001<br>
+                9999² = 99980001<br>
+                <span style="color:#28a745;">Pattern: (n-1) 9s, 8, (n-1) 0s, 1</span>
+              </div>
+            </div>
+            <div style="background:#f8f9fa; border-radius:10px; padding:15px; border-left:4px solid #20c997;">
+              <div style="font-weight:bold; color:#20c997; margin-bottom:8px;">All 3s / 6s</div>
+              <div style="font-family:monospace; font-size:13px; line-height:1.8; color:#333;">
+                33² = 1089<br>
+                333² = 110889<br>
+                3333² = 11108889<br>
+                66² = 4356<br>
+                666² = 443556<br>
+                <span style="color:#28a745;">Pattern: (n-1) 4s/1s, 3/0, (n-1) 5s/8s, 6/9</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trick 5: Difference of squares -->
+        <div class="trick-card" style="background:white; border:1px solid #e9ecef; border-radius:15px; padding:25px; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+            <div style="background:linear-gradient(135deg,#ff9f43,#ff6b6b); color:white; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">5</div>
+            <h4 style="margin:0; color:#333;">🔄 Difference of Squares (a² - b² = (a-b)(a+b))</h4>
+          </div>
+          <p style="color:#6c757d; margin-bottom:15px;">Use when numbers are close to each other or when one is near a known square.</p>
+
+          <div style="background:#f8f9fa; border-radius:10px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:14px; line-height:2;">
+            <div><strong>48²:</strong> (50-2)² = 50² - 2×50×2 + 2² = 2500 - 200 + 4 = <span style="color:#28a745;">2304</span></div>
+            <div><strong>51²:</strong> (50+1)² = 50² + 2×50×1 + 1² = 2500 + 100 + 1 = <span style="color:#28a745;">2601</span></div>
+            <div><strong>39²:</strong> (40-1)² = 1600 - 80 + 1 = <span style="color:#28a745;">1521</span></div>
+            <div><strong>Using a² - b²:</strong> 51² = 50² + 50 + 51 = 2500 + 101 = <span style="color:#28a745;">2601</span></div>
+          </div>
+
+          <div style="background:#e7f3ff; border:1px solid #b6d4fe; border-radius:10px; padding:15px; font-family:monospace; font-size:14px; line-height:2;">
+            <div style="font-weight:bold; color:#084298; margin-bottom:8px;">💡 Pro Tip: Use known squares as anchors</div>
+            <div>Know: 10²=100, 15²=225, 20²=400, 25²=625, 30²=900, 40²=1600, 50²=2500</div>
+            <div>Then: 24² = 25² - 25 - 24 = 625 - 49 = <span style="color:#28a745;">576</span></div>
+            <div>Then: 26² = 25² + 25 + 26 = 625 + 51 = <span style="color:#28a745;">676</span></div>
+          </div>
+        </div>
+
+        <!-- Trick 6: Digital Root verification -->
+        <div class="trick-card" style="background:white; border:1px solid #e9ecef; border-radius:15px; padding:25px; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+            <div style="background:linear-gradient(135deg,#00b4d8,#0077b6); color:white; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">6</div>
+            <h4 style="margin:0; color:#333;">✅ Digital Root Check (Casting out 9s)</h4>
+          </div>
+          <p style="color:#6c757d; margin-bottom:15px;">Verify your square answer instantly using digital roots.</p>
+
+          <div style="background:#f8f9fa; border-radius:10px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:14px; line-height:2;">
+            <div><strong>Rule:</strong> Digital Root of n² = (Digital Root of n)² → reduce to single digit</div>
+            <div style="color:#dc3545;"><strong>Valid square digital roots:</strong> 1, 4, 7, 9 only!</div>
+            <div style="color:#6c757d;">(2, 3, 5, 6, 8 can NEVER be digital root of a perfect square)</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px;">
+            <div style="background:#d4edda; border:1px solid #c3e6cb; border-radius:10px; padding:15px;">
+              <div style="font-weight:bold; color:#155724; margin-bottom:8px;">✅ Valid: 34² = 1156</div>
+              <div style="font-family:monospace; font-size:13px; color:#333;">DR(34) = 3+4=7<br>7²=49→4+9=13→1+3=4<br>DR(1156)=1+1+5+6=13→4<br><span style="color:#28a745;">Match! ✓</span></div>
+            </div>
+            <div style="background:#f8d7da; border:1px solid #f5c6cb; border-radius:10px; padding:15px;">
+              <div style="font-weight:bold; color:#721c24; margin-bottom:8px;">❌ Invalid: 1234² = 1522756 (fake)</div>
+              <div style="font-family:monospace; font-size:13px; color:#333;">DR(1234) = 1+2+3+4=10→1<br>1²=1<br>DR(1522756)=1+5+2+2+7+5+6=28→10→1<br><span style="color:#28a745;">Match (but wrong answer!)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Reference Card -->
+        <div class="trick-card" style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:white; border-radius:15px; padding:25px; text-align:center;">
+          <h4 style="margin:0 0 15px 0;">📋 Quick Reference: Must-Know Squares</h4>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap:8px; font-family:monospace; font-size:14px;">
+            <div>10² = 100</div>
+            <div>11² = 121</div>
+            <div>12² = 144</div>
+            <div>13² = 169</div>
+            <div>14² = 196</div>
+            <div>15² = 225</div>
+            <div>16² = 256</div>
+            <div>17² = 289</div>
+            <div>18² = 324</div>
+            <div>19² = 361</div>
+            <div>20² = 400</div>
+            <div>25² = 625</div>
+            <div>30² = 900</div>
+            <div>35² = 1225</div>
+            <div>40² = 1600</div>
+            <div>45² = 2025</div>
+            <div>50² = 2500</div>
+            <div>60² = 3600</div>
+            <div>70² = 4900</div>
+            <div>80² = 6400</div>
+            <div>90² = 8100</div>
+            <div>100² = 10000</div>
+          </div>
+          <p style="margin-top:20px; margin-bottom:0; opacity:0.8; font-size:14px;">Memorize these anchors → derive nearby squares using Trick 5!</p>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="root-module" class="screen">
@@ -449,6 +806,10 @@
       <button class="home-btn" onclick="showScreen('main-menu')">Home Menu</button>
     </div>
     <div id="root-container" class="practice-grid"></div>
+    <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+      <button class="btn-main" onclick="checkAnswers('root-input')">✅ Check All Answers</button>
+      <button class="btn-main" style="background:#6c757d;" onclick="clearAll('root-input')">🗑️ Clear All</button>
+    </div>
 
   </div>
 
@@ -506,7 +867,21 @@
     <div class="math-arena">
       <div id="fraction-q" class="question-box"></div>
       <input type="text" id="fraction-answer" placeholder="?" readonly>
-      <div class="numpad" id="fraction-numpad"></div>
+      <div class="numpad" id="fraction-numpad">
+        <button class="num-btn" onclick="typeNumFraction('1')">1</button>
+        <button class="num-btn" onclick="typeNumFraction('2')">2</button>
+        <button class="num-btn" onclick="typeNumFraction('3')">3</button>
+        <button class="num-btn" onclick="typeNumFraction('4')">4</button>
+        <button class="num-btn" onclick="typeNumFraction('5')">5</button>
+        <button class="num-btn" onclick="typeNumFraction('6')">6</button>
+        <button class="num-btn" onclick="typeNumFraction('7')">7</button>
+        <button class="num-btn" onclick="typeNumFraction('8')">8</button>
+        <button class="num-btn" onclick="typeNumFraction('9')">9</button>
+        <button class="num-btn action-btn" onclick="typeNumFraction('clear')">AC</button>
+        <button class="num-btn" onclick="typeNumFraction('0')">0</button>
+        <button class="num-btn action-btn" onclick="typeNumFraction('back')">⌫</button>
+        <button class="num-btn submit-btn" onclick="processFractionAnswer()">Submit</button>
+      </div>
     </div>
   </div>
 
@@ -520,6 +895,21 @@
     <div class="math-arena">
       <div id="missing-q" class="question-box"></div>
       <input type="text" id="missing-answer" placeholder="?" readonly>
+      <div class="numpad" id="missing-numpad">
+        <button class="num-btn" onclick="typeNumMissing('1')">1</button>
+        <button class="num-btn" onclick="typeNumMissing('2')">2</button>
+        <button class="num-btn" onclick="typeNumMissing('3')">3</button>
+        <button class="num-btn" onclick="typeNumMissing('4')">4</button>
+        <button class="num-btn" onclick="typeNumMissing('5')">5</button>
+        <button class="num-btn" onclick="typeNumMissing('6')">6</button>
+        <button class="num-btn" onclick="typeNumMissing('7')">7</button>
+        <button class="num-btn" onclick="typeNumMissing('8')">8</button>
+        <button class="num-btn" onclick="typeNumMissing('9')">9</button>
+        <button class="num-btn action-btn" onclick="typeNumMissing('clear')">AC</button>
+        <button class="num-btn" onclick="typeNumMissing('0')">0</button>
+        <button class="num-btn action-btn" onclick="typeNumMissing('back')">⌫</button>
+        <button class="num-btn submit-btn" onclick="processMissingAnswer()">Submit</button>
+      </div>
     </div>
   </div>
 
@@ -529,23 +919,43 @@
 
   <div id="report-module" class="screen">
     <div class="header-bar">
-      <h2>Today's Performance Report</h2>
+      <h2>📊 Performance Report</h2>
       <button class="home-btn" onclick="showScreen('main-menu')">Home</button>
     </div>
-    <div class="table-wrapper">
-      <table style="width:100%; border-collapse: collapse; background: white; border-radius: 10px;">
-        <thead>
-          <tr style="background: #6f42c1; color: white;">
-            <th style="padding: 10px;">Module</th>
-            <th>Solved</th>
-            <th>Correct</th>
-            <th>Accuracy</th>
-          </tr>
-        </thead>
-        <tbody id="report-body"></tbody>
-      </table>
-      <button class="check-btn" style="background:#dc3545;" onclick="clearTodayStats()">Reset Today's
-        Data</button>
+
+    <!-- Report Tab Navigation -->
+    <div class="tab-bar" style="display:flex; gap:5px; margin-bottom:15px; border-bottom:2px solid #dee2e6; padding-bottom:5px;">
+      <button class="tab-btn active" data-tab="report-today" onclick="switchReportTab('report-today')" style="flex:1; padding:12px; background:#6f42c1; color:white; border:none; border-radius:8px 8px 0 0; font-weight:bold; cursor:pointer;">📅 Today</button>
+      <button class="tab-btn" data-tab="report-analytics" onclick="switchReportTab('report-analytics')" style="flex:1; padding:12px; background:#f8f9fa; color:#333; border:none; border-radius:8px 8px 0 0; font-weight:bold; cursor:pointer;">📈 Analytics (Last 7 Sessions)</button>
+    </div>
+
+    <!-- Today Tab -->
+    <div id="report-today" class="tab-content active">
+      <div class="table-wrapper">
+        <table style="width:100%; border-collapse: collapse; background: white; border-radius: 10px;">
+          <thead>
+            <tr style="background: #6f42c1; color: white;">
+              <th style="padding: 10px;">Module</th>
+              <th>Solved</th>
+              <th>Correct</th>
+              <th>Accuracy</th>
+            </tr>
+          </thead>
+          <tbody id="report-body"></tbody>
+        </table>
+        <button class="check-btn" style="background:#dc3545; margin-top:10px;" onclick="clearTodayStats()">🗑️ Reset Today's Data</button>
+      </div>
+    </div>
+
+    <!-- Analytics Tab -->
+    <div id="report-analytics" class="tab-content" style="display:none;">
+      <div id="report-analytics-content">
+        <div style="text-align:center; padding:40px; color:#6c757d;">
+          <div style="font-size:48px; margin-bottom:15px;">📊</div>
+          <h3>No Session Data Yet</h3>
+          <p>Complete practice sessions in any module to see analytics here.</p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -666,15 +1076,27 @@
           updateStats('Multiplication Tables', true); // Ek sahi answer
         }
       });
+
+      // Save session if any attempts
+      if (totalAttempted > 0) {
+        const accuracy = ((correctCount / totalAttempted) * 100).toFixed(1);
+        saveReportSession('Multiplication Tables', totalAttempted, correctCount, accuracy, 0);
+      }
     }
 
-    // --- 2. Squares aur Roots ke liye Stats ---
+    // --- 2. Squares, Roots, Cubes ke liye Stats ---
     function checkAnswers(className) {
       const inputs = document.querySelectorAll('.' + className);
-      const moduleName = className === 'square-input' ? 'Squares' : 'Square Roots';
+      let moduleName = 'Squares';
+      if (className === 'root-input') moduleName = 'Square Roots';
+      else if (className === 'cube-input') moduleName = 'Cubes';
+
+      let correctCount = 0;
+      let totalAttempted = 0;
 
       inputs.forEach(input => {
         if (input.value === "") return;
+        totalAttempted++;
         const userVal = parseInt(input.value);
         const correctVal = parseInt(input.getAttribute('data-ans'));
 
@@ -683,9 +1105,16 @@
           updateStats(moduleName, false);
         } else {
           input.classList.remove('error');
+          correctCount++;
           updateStats(moduleName, true);
         }
       });
+
+      // Save session if any attempts
+      if (totalAttempted > 0) {
+        const accuracy = ((correctCount / totalAttempted) * 100).toFixed(1);
+        saveReportSession(moduleName, totalAttempted, correctCount, accuracy, 0);
+      }
     }
 
     // --- 3. Percentage & Fractions Feedback Update ---
@@ -697,6 +1126,8 @@
       const feedbackEl = document.getElementById('fraction-feedback');
 
       updateStats('Fractions & Perc', isCorrect);
+      // Save as micro-session (1 question)
+      saveReportSession('Fractions & Perc', 1, isCorrect ? 1 : 0, isCorrect ? 100 : 0, 0);
 
       if (isCorrect) {
         feedbackEl.innerText = "✅ Correct! Well done.";
@@ -721,6 +1152,8 @@
       const feedbackEl = document.getElementById('missing-feedback');
 
       updateStats('Missing Number', isCorrect);
+      // Save as micro-session (1 question)
+      saveReportSession('Missing Number', 1, isCorrect ? 1 : 0, isCorrect ? 100 : 0, 0);
 
       if (isCorrect) {
         feedbackEl.innerText = "🔥 Correct Answer!";
@@ -764,22 +1197,6 @@
       document.getElementById('root-container').innerHTML = html;
     }
 
-    // Generic check function for both Squares and Roots
-    function checkAnswers(className) {
-      const inputs = document.querySelectorAll('.' + className);
-      inputs.forEach(input => {
-        if (input.value === "") return;
-
-        const userVal = parseInt(input.value);
-        const correctVal = parseInt(input.getAttribute('data-ans'));
-
-        if (userVal !== correctVal) {
-          input.classList.add('error');
-        } else {
-          input.classList.remove('error');
-        }
-      });
-    }
     // Initialize Cubes (1 to 30)
     function initCubes() {
       let html = '';
@@ -794,13 +1211,752 @@
       document.getElementById('cube-container').innerHTML = html;
     }
 
+    // ============================================
+    // SQUARES RANDOM PRACTICE & ANALYTICS ENGINE
+    // ============================================
+
+    // Tab switching
+    function switchSquareTab(tabId) {
+      document.querySelectorAll('#square-module .tab-content').forEach(c => c.style.display = 'none');
+      document.querySelectorAll('#square-module .tab-btn').forEach(b => {
+        b.style.background = '#f8f9fa';
+        b.style.color = '#333';
+      });
+      document.getElementById(tabId).style.display = 'block';
+      const activeBtn = document.querySelector(`#square-module .tab-btn[data-tab="${tabId}"]`);
+      if (activeBtn) {
+        activeBtn.style.background = '#007bff';
+        activeBtn.style.color = 'white';
+      }
+      if (tabId === 'square-analytics') renderSquareAnalytics();
+    }
+
+    // ============================================
+    // LEARNINGS TAB - INTERACTIVE TRICK TESTERS
+    // ============================================
+
+    // Trick 1: Numbers ending in 5
+    function testTrickEnding5() {
+      const nums = [15, 25, 35, 45, 55, 65, 75, 85, 95, 105, 115, 125, 205, 995];
+      const num = nums[Math.floor(Math.random() * nums.length)];
+      const firstPart = Math.floor(num / 10);
+      const answer = firstPart * (firstPart + 1) * 100 + 25;
+      const userAns = prompt(`🎯 Trick: Numbers ending in 5\n\nCalculate: ${num}²\n\nHint: ${firstPart} × ${firstPart + 1} = ${firstPart * (firstPart + 1)}, then append 25\n\nYour answer:`);
+      if (userAns !== null) {
+        const parsed = parseInt(userAns);
+        if (parsed === answer) {
+          alert(`✅ Correct! ${num}² = ${answer}\n\nMethod: ${firstPart} × ${firstPart + 1} = ${firstPart * (firstPart + 1)} → append 25 = ${answer}`);
+        } else {
+          alert(`❌ Wrong! ${num}² = ${answer}\n\nMethod: ${firstPart} × ${firstPart + 1} = ${firstPart * (firstPart + 1)} → append 25 = ${answer}`);
+        }
+      }
+    }
+
+    // Trick 2: Vedic Duplex Practice
+    function testVedicDuplex() {
+      const nums = [23, 34, 45, 56, 67, 78, 89, 12, 24, 36, 48, 59, 132, 245, 356];
+      const num = nums[Math.floor(Math.random() * nums.length)];
+      const answer = num * num;
+
+      let steps = '';
+      if (num < 100) {
+        const a = Math.floor(num / 10);
+        const b = num % 10;
+        steps = `Duplex Steps for ${num}²:\n`;
+        steps += `D(${b}) = ${b}² = ${b*b} → write ${(b*b)%10}, carry ${Math.floor(b*b/10)}\n`;
+        const d2 = 2*a*b + Math.floor(b*b/10);
+        steps += `D(${a}${b}) = 2×${a}×${b} + carry = ${2*a*b} + ${Math.floor(b*b/10)} = ${d2} → write ${d2%10}, carry ${Math.floor(d2/10)}\n`;
+        const d3 = a*a + Math.floor(d2/10);
+        steps += `D(${a}) = ${a}² + carry = ${a*a} + ${Math.floor(d2/10)} = ${d3} → write ${d3}\n\n`;
+      } else {
+        const a = Math.floor(num / 10);
+        const b = num % 10;
+        steps = `Duplex Steps for ${num}² (treat as ${a} | ${b}):\n`;
+        steps += `D(${b}) = ${b}² = ${b*b} → write ${b*b}\n`;
+        const d2 = 2*a*b;
+        steps += `D(${a}${b}) = 2×${a}×${b} = ${d2} → write ${d2%10}, carry ${Math.floor(d2/10)}\n`;
+        const d3 = a*a + Math.floor(d2/10);
+        steps += `D(${a}) = ${a}² + carry = ${a*a} + ${Math.floor(d2/10)} = ${d3} → write ${d3}\n\n`;
+      }
+
+      const userAns = prompt(`${steps}Calculate: ${num}²\n\nYour answer:`);
+      if (userAns !== null) {
+        const parsed = parseInt(userAns);
+        if (parsed === answer) {
+          alert(`✅ Correct! ${num}² = ${answer}`);
+        } else {
+          alert(`❌ Wrong! ${num}² = ${answer}\n\nKeep practicing the duplex method!`);
+        }
+      }
+    }
+
+    // Trick 3: Near Base Practice
+    function testNearBase() {
+      const bases = [10, 100, 1000];
+      const base = bases[Math.floor(Math.random() * bases.length)];
+      let num;
+
+      if (base === 10) {
+        num = [6,7,8,9,11,12,13,14][Math.floor(Math.random()*8)];
+      } else if (base === 100) {
+        num = [91,92,93,94,95,96,97,98,99,101,102,103,104,105,106,107,108,109][Math.floor(Math.random()*18)];
+      } else {
+        num = [991,992,993,994,995,996,997,998,999,1001,1002,1003,1004,1005][Math.floor(Math.random()*14)];
+      }
+
+      const answer = num * num;
+      const diff = num > base ? num - base : base - num;
+      const isAbove = num > base;
+      const left = isAbove ? num + diff : num - diff;
+      const right = diff * diff;
+      const rightStr = right.toString().padStart(String(base).length - 1, '0');
+
+      const hint = `${num}² using Base ${base}:\n${isAbove ? 'Surplus' : 'Deficiency'} = ${diff}\nLeft side: ${num} ${isAbove ? '+' : '-'} ${diff} = ${left}\nRight side: ${diff}² = ${rightStr} (${String(base).length-1} digits)\n\nAnswer: ${left}${rightStr}`;
+
+      const userAns = prompt(`🎯 Trick: Numbers Near Base\n\nCalculate: ${num}²\n\nHint:\n${hint}\n\nYour answer:`);
+      if (userAns !== null) {
+        const parsed = parseInt(userAns);
+        if (parsed === answer) {
+          alert(`✅ Correct! ${num}² = ${answer}`);
+        } else {
+          alert(`❌ Wrong! ${num}² = ${answer}\n\nMethod: ${left}${rightStr}`);
+        }
+      }
+    }
+
+    // Square Random Practice State
+    let sqRandConfig = { digits: 1, modes: ['forward', 'reverse'], type: 'input' };
+    let sqRandSession = { questions: [], current: 0, correct: 0, streak: 0, startTime: 0, questionStart: 0, timerInterval: null };
+    let sqRandCurrentAnswer = 0;
+    let sqRandCurrentQuestion = null;
+    let sqRandOptions = [];
+
+    // Digit ranges: up to 5 digits (31622² ≈ 1 billion)
+    const sqRandRanges = {
+      1: { min: 2, max: 9, label: '2-9' },
+      2: { min: 10, max: 99, label: '10-99' },
+      3: { min: 100, max: 316, label: '100-316' },
+      4: { min: 1000, max: 3162, label: '1000-3162' },
+      5: { min: 10000, max: 31622, label: '10000-31622' }
+    };
+
+    function selectSquareDigits(d) {
+      sqRandConfig.digits = d;
+      document.querySelectorAll('.digit-btn').forEach(b => {
+        b.style.background = '#f8f9fa';
+        b.style.color = '#333';
+        b.style.border = '2px solid #dee2e6';
+      });
+      const btn = document.querySelector(`.digit-btn[data-digits="${d}"]`);
+      if (btn) {
+        btn.style.background = '#007bff';
+        btn.style.color = 'white';
+        btn.style.border = '2px solid #007bff';
+      }
+      document.getElementById('square-range-display').innerText = sqRandRanges[d].label;
+    }
+
+    function toggleSquareMode(m) {
+      const idx = sqRandConfig.modes.indexOf(m);
+      if (idx === -1) {
+        // Add mode
+        sqRandConfig.modes.push(m);
+      } else {
+        // Remove mode (but keep at least one)
+        if (sqRandConfig.modes.length > 1) {
+          sqRandConfig.modes.splice(idx, 1);
+        }
+      }
+      updateModeButtons();
+      updateTypeButtonsForModes();
+    }
+
+    function updateModeButtons() {
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        const mode = b.dataset.mode;
+        const isActive = sqRandConfig.modes.includes(mode);
+        if (isActive) {
+          b.style.background = mode === 'forward' ? '#28a745' : '#fd7e14';
+          b.style.color = 'white';
+          b.style.border = 'none';
+        } else {
+          b.style.background = '#f8f9fa';
+          b.style.color = '#333';
+          b.style.border = '2px solid #dee2e6';
+        }
+      });
+    }
+
+    function updateTypeButtonsForModes() {
+      const hasReverse = sqRandConfig.modes.includes('reverse');
+      const hasForward = sqRandConfig.modes.includes('forward');
+
+      // If ONLY reverse is selected, force MCQ
+      if (hasReverse && !hasForward) {
+        if (sqRandConfig.type !== 'mcq') selectSquareType('mcq');
+        document.querySelectorAll('.type-btn').forEach(b => {
+          if (b.dataset.type === 'input') b.style.pointerEvents = 'none';
+          else b.style.pointerEvents = 'auto';
+        });
+      } else {
+        document.querySelectorAll('.type-btn').forEach(b => b.style.pointerEvents = 'auto');
+      }
+    }
+
+    function selectSquareType(t) {
+      sqRandConfig.type = t;
+      document.querySelectorAll('.type-btn').forEach(b => {
+        b.style.background = '#f8f9fa';
+        b.style.color = '#333';
+        b.style.border = '2px solid #dee2e6';
+      });
+      const btn = document.querySelector(`.type-btn[data-type="${t}"]`);
+      if (btn) {
+        btn.style.background = '#007bff';
+        btn.style.color = 'white';
+        btn.style.border = '2px solid #007bff';
+      }
+    }
+
+    function startSquareRandom() {
+      sqRandSession = {
+        questions: [],
+        current: 0,
+        correct: 0,
+        streak: 0,
+        startTime: Date.now(),
+        questionStart: 0,
+        timerInterval: null
+      };
+      generateSquareRandomQuestions();
+      document.getElementById('square-random-arena').style.display = 'block';
+      document.querySelector('#square-random .config-panel').style.display = 'none';
+      nextSquareRandomQuestion();
+    }
+
+    function resetSquareRandom() {
+      sqRandSession = { questions: [], current: 0, correct: 0, streak: 0, startTime: 0, questionStart: 0, timerInterval: null };
+      document.getElementById('square-random-arena').style.display = 'none';
+      document.querySelector('#square-random .config-panel').style.display = 'block';
+      document.getElementById('sq-rand-answer').value = '';
+      document.getElementById('sq-rand-feedback').innerText = '';
+      if (sqRandSession.timerInterval) clearInterval(sqRandSession.timerInterval);
+    }
+
+    function stopSquareRandom() {
+      if (sqRandSession.timerInterval) clearInterval(sqRandSession.timerInterval);
+      saveSquareRandomSession();
+      resetSquareRandom();
+      switchSquareTab('square-analytics');
+    }
+
+    function generateSquareRandomQuestions() {
+      const range = sqRandRanges[sqRandConfig.digits];
+      const count = 10; // 10 questions per session
+      sqRandSession.questions = [];
+
+      for (let i = 0; i < count; i++) {
+        let num, answer, questionText, options = [];
+
+        // Randomly pick mode from selected modes for this question
+        const questionMode = sqRandConfig.modes[Math.floor(Math.random() * sqRandConfig.modes.length)];
+        // For this question, determine type: if reverse mode, must be MCQ
+        const questionType = (questionMode === 'reverse') ? 'mcq' : sqRandConfig.type;
+
+        if (questionMode === 'forward') {
+          // Forward: n² = ?
+          num = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+          answer = num * num;
+          questionText = `${num}² = ?`;
+        } else {
+          // Reverse: √(n²) = ? (MCQ)
+          num = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+          answer = num;
+          const square = num * num;
+          questionText = `√${square} = ?`;
+
+          // Generate 4 options including correct answer
+          options = [answer];
+          while (options.length < 4) {
+            let wrong = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+            if (!options.includes(wrong)) options.push(wrong);
+          }
+          // Shuffle
+          for (let j = options.length - 1; j > 0; j--) {
+            const k = Math.floor(Math.random() * (j + 1));
+            [options[j], options[k]] = [options[k], options[j]];
+          }
+        }
+
+        sqRandSession.questions.push({
+          num: num,
+          answer: answer,
+          questionText: questionText,
+          options: options,
+          mode: questionMode,
+          type: questionType,
+          digits: sqRandConfig.digits,
+          startTime: 0,
+          userAnswer: null,
+          isCorrect: false,
+          timeTaken: 0
+        });
+      }
+    }
+
+    function nextSquareRandomQuestion() {
+      if (sqRandSession.current >= sqRandSession.questions.length) {
+        finishSquareRandomSession();
+        return;
+      }
+
+      const q = sqRandSession.questions[sqRandSession.current];
+      sqRandCurrentQuestion = q;
+      sqRandCurrentAnswer = q.answer;
+      sqRandOptions = q.options;
+
+      // Update UI
+      document.getElementById('sq-rand-level').innerText = `Question: ${sqRandSession.current + 1} / ${sqRandSession.questions.length}`;
+      document.getElementById('sq-rand-streak').innerText = `Streak: ${sqRandSession.streak}`;
+      document.getElementById('sq-rand-question').innerText = q.questionText;
+      document.getElementById('sq-rand-feedback').innerText = '';
+      document.getElementById('sq-rand-answer').value = '';
+
+      // Show/hide input vs MCQ - hide both first to prevent overlap
+      document.getElementById('sq-rand-input-mode').style.display = 'none';
+      document.getElementById('sq-rand-options').style.display = 'none';
+      document.getElementById('sq-rand-numpad').style.display = 'none';
+
+      if (q.type === 'input' || q.mode === 'forward') {
+        document.getElementById('sq-rand-input-mode').style.display = 'flex';
+        document.getElementById('sq-rand-numpad').style.display = 'grid';
+      } else {
+        document.getElementById('sq-rand-options').style.display = 'grid';
+        renderSquareRandomMCQ();
+      }
+
+      // Start timer
+      q.startTime = Date.now();
+      startSquareRandomTimer();
+    }
+
+    function renderSquareRandomMCQ() {
+      const container = document.getElementById('sq-rand-options');
+      container.innerHTML = '';
+      sqRandOptions.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-main';
+        btn.style.padding = '20px';
+        btn.style.fontSize = '24px';
+        btn.innerText = opt;
+        btn.onclick = () => selectSquareRandomMCQ(btn, opt);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectSquareRandomMCQ(btn, selected) {
+      const q = sqRandSession.questions[sqRandSession.current];
+      const isCorrect = selected === q.answer;
+      q.userAnswer = selected;
+      q.isCorrect = isCorrect;
+      q.timeTaken = (Date.now() - q.startTime) / 1000;
+
+      // Visual feedback
+      const allBtns = document.querySelectorAll('#sq-rand-options .btn-main');
+      allBtns.forEach(b => {
+        b.onclick = null;
+        if (parseInt(b.innerText) === q.answer) b.style.background = '#28a745';
+        else if (b === btn) b.style.background = '#dc3545';
+      });
+
+      if (isCorrect) {
+        sqRandSession.correct++;
+        sqRandSession.streak++;
+        document.getElementById('sq-rand-feedback').innerText = `✅ Correct! (${q.timeTaken.toFixed(1)}s)`;
+        document.getElementById('sq-rand-feedback').style.color = '#28a745';
+      } else {
+        sqRandSession.streak = 0;
+        document.getElementById('sq-rand-feedback').innerText = `❌ Wrong! Answer: ${q.answer} (${q.timeTaken.toFixed(1)}s)`;
+        document.getElementById('sq-rand-feedback').style.color = '#dc3545';
+      }
+
+      setTimeout(() => {
+        sqRandSession.current++;
+        nextSquareRandomQuestion();
+      }, 1500);
+    }
+
+    function checkSquareRandomAnswer() {
+      const input = document.getElementById('sq-rand-answer');
+      const userVal = input.value.trim();
+      if (userVal === '') return;
+
+      const q = sqRandSession.questions[sqRandSession.current];
+      const isCorrect = parseInt(userVal) === q.answer;
+      q.userAnswer = parseInt(userVal);
+      q.isCorrect = isCorrect;
+      q.timeTaken = (Date.now() - q.startTime) / 1000;
+
+      if (isCorrect) {
+        sqRandSession.correct++;
+        sqRandSession.streak++;
+        document.getElementById('sq-rand-feedback').innerText = `✅ Correct! (${q.timeTaken.toFixed(1)}s)`;
+        document.getElementById('sq-rand-feedback').style.color = '#28a745';
+        input.style.background = '#d4edda';
+        input.style.borderColor = '#28a745';
+      } else {
+        sqRandSession.streak = 0;
+        document.getElementById('sq-rand-feedback').innerText = `❌ Wrong! Answer: ${q.answer} (${q.timeTaken.toFixed(1)}s)`;
+        document.getElementById('sq-rand-feedback').style.color = '#dc3545';
+        input.style.background = '#f8d7da';
+        input.style.borderColor = '#dc3545';
+      }
+
+      setTimeout(() => {
+        input.style.background = '#f0f7ff';
+        input.style.borderColor = '#007bff';
+        sqRandSession.current++;
+        nextSquareRandomQuestion();
+      }, 1500);
+    }
+
+    function typeSquareRand(action) {
+      const input = document.getElementById('sq-rand-answer');
+      if (action === 'clear') {
+        input.value = '';
+      } else if (action === 'back') {
+        input.value = input.value.slice(0, -1);
+      } else {
+        input.value += action;
+      }
+    }
+
+    function startSquareRandomTimer() {
+      if (sqRandSession.timerInterval) clearInterval(sqRandSession.timerInterval);
+      sqRandSession.timerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - sqRandCurrentQuestion.startTime) / 1000);
+        document.getElementById('sq-rand-timer').innerText = `⏱️ ${elapsed}s`;
+      }, 1000);
+    }
+
+    function finishSquareRandomSession() {
+      if (sqRandSession.timerInterval) clearInterval(sqRandSession.timerInterval);
+
+      const totalTime = Math.floor((Date.now() - sqRandSession.startTime) / 1000);
+      const accuracy = ((sqRandSession.correct / sqRandSession.questions.length) * 100).toFixed(1);
+      const avgTime = (sqRandSession.questions.reduce((sum, q) => sum + (q.timeTaken || 0), 0) / sqRandSession.questions.length).toFixed(1);
+
+      // Save session
+      saveSquareRandomSession();
+
+      // Show summary
+      document.getElementById('sq-rand-question').innerHTML = `
+        <div style="font-size:20px; line-height:2;">
+          <strong>Session Complete!</strong><br>
+          Score: ${sqRandSession.correct} / ${sqRandSession.questions.length} (${accuracy}%)<br>
+          Total Time: ${totalTime}s | Avg: ${avgTime}s/q<br>
+          Best Streak: ${Math.max(...sqRandSession.questions.map((_, i) => {
+            let s = 0, max = 0;
+            for (let j = 0; j <= i; j++) {
+              if (sqRandSession.questions[j].isCorrect) { s++; max = Math.max(max, s); } else s = 0;
+            }
+            return max;
+          }))}
+        </div>
+      `;
+      document.getElementById('sq-rand-input-mode').style.display = 'none';
+      document.getElementById('sq-rand-options').style.display = 'none';
+      document.getElementById('sq-rand-numpad').style.display = 'none';
+      document.getElementById('sq-rand-feedback').innerText = '';
+      document.getElementById('sq-rand-timer').innerText = '';
+
+      setTimeout(() => {
+        resetSquareRandom();
+        switchSquareTab('square-analytics');
+      }, 4000);
+    }
+
+    // ============================================
+    // SQUARES ANALYTICS STORAGE & RENDERING
+    // ============================================
+
+    function getSquareAnalytics() {
+      return JSON.parse(localStorage.getItem('squareAnalytics')) || { sessions: [] };
+    }
+
+    function saveSquareRandomSession() {
+      const analytics = getSquareAnalytics();
+      const session = {
+        id: Date.now(),
+        timestamp: new Date().toISOString(),
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+        time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        config: { ...sqRandConfig },
+        questions: sqRandSession.questions.map(q => ({
+          num: q.num,
+          answer: q.answer,
+          userAnswer: q.userAnswer,
+          isCorrect: q.isCorrect,
+          timeTaken: q.timeTaken,
+          mode: q.mode,
+          type: q.type
+        })),
+        stats: {
+          total: sqRandSession.questions.length,
+          correct: sqRandSession.correct,
+          accuracy: ((sqRandSession.correct / sqRandSession.questions.length) * 100).toFixed(1),
+          totalTime: Math.floor((Date.now() - sqRandSession.startTime) / 1000),
+          avgTime: (sqRandSession.questions.reduce((sum, q) => sum + (q.timeTaken || 0), 0) / sqRandSession.questions.length).toFixed(1),
+          maxStreak: (() => {
+            let s = 0, max = 0;
+            sqRandSession.questions.forEach(q => {
+              if (q.isCorrect) { s++; max = Math.max(max, s); } else s = 0;
+            });
+            return max;
+          })()
+        }
+      };
+
+      analytics.sessions.unshift(session); // Newest first
+      // Keep only last 50 sessions
+      if (analytics.sessions.length > 50) analytics.sessions = analytics.sessions.slice(0, 50);
+      localStorage.setItem('squareAnalytics', JSON.stringify(analytics));
+
+      // Also save to main report analytics
+      const modeLabels = sqRandConfig.modes.map(m => m === 'forward' ? 'Fwd' : 'Rev').join('+');
+      const typeLabel = sqRandConfig.type === 'input' ? 'Type' : 'MCQ';
+      saveReportSession(`Squares Random (${sqRandConfig.digits}-digit, ${modeLabels}, ${typeLabel})`,
+        sqRandSession.questions.length, sqRandSession.correct,
+        ((sqRandSession.correct / sqRandSession.questions.length) * 100).toFixed(1),
+        Math.floor((Date.now() - sqRandSession.startTime) / 1000)
+      );
+    }
+
+    function getLast7Sessions() {
+      const analytics = getSquareAnalytics();
+      return analytics.sessions.slice(0, 7);
+    }
+
+    function renderSquareAnalytics() {
+      const container = document.getElementById('square-analytics-content');
+      const sessions = getLast7Sessions();
+
+      if (sessions.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:40px; color:#6c757d;">
+            <div style="font-size:48px; margin-bottom:15px;">📊</div>
+            <h3>No Practice Data Yet</h3>
+            <p>Complete a "Practice Random" session to see your analytics here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Calculate overall stats
+      const totalSessions = sessions.length;
+      const totalQuestions = sessions.reduce((sum, s) => sum + s.stats.total, 0);
+      const totalCorrect = sessions.reduce((sum, s) => sum + s.stats.correct, 0);
+      const overallAccuracy = ((totalCorrect / totalQuestions) * 100).toFixed(1);
+      const avgSessionTime = (sessions.reduce((sum, s) => sum + s.stats.totalTime, 0) / totalSessions).toFixed(0);
+
+      // Latest session
+      const latest = sessions[0];
+      const prev = sessions[1];
+
+      let improvementHtml = '';
+      if (prev) {
+        const accDiff = (latest.stats.accuracy - prev.stats.accuracy).toFixed(1);
+        const timeDiff = (latest.stats.avgTime - prev.stats.avgTime).toFixed(1);
+        const trend = accDiff > 0 ? '📈 Improving' : accDiff < 0 ? '📉 Needs Work' : '➡️ Stable';
+        const trendColor = accDiff > 0 ? '#28a745' : accDiff < 0 ? '#dc3545' : '#ffc107';
+        improvementHtml = `
+          <div style="background:${trendColor}15; border:2px solid ${trendColor}; border-radius:12px; padding:15px; margin-bottom:20px;">
+            <strong style="color:${trendColor};">${trend}</strong> vs Previous Session<br>
+            Accuracy: <strong>${prev.stats.accuracy}%</strong> → <strong>${latest.stats.accuracy}%</strong> (${accDiff > 0 ? '+' : ''}${accDiff}%)<br>
+            Avg Time: <strong>${prev.stats.avgTime}s</strong> → <strong>${latest.stats.avgTime}s</strong> (${timeDiff > 0 ? '+' : ''}${timeDiff}s)
+          </div>
+        `;
+      }
+
+      // Sessions list
+      let sessionsHtml = sessions.map((s, i) => `
+        <div style="background:white; border:1px solid #e9ecef; border-radius:12px; padding:15px; margin-bottom:10px; ${i === 0 ? 'border-left:4px solid #007bff;' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <strong>${s.date} ${s.time}</strong> ${i === 0 ? '<span style="background:#007bff; color:white; padding:2px 8px; border-radius:4px; font-size:12px; margin-left:8px;">LATEST</span>' : ''}
+              <br><small style="color:#6c757d;">${s.config.digits}-digit | ${(s.config.modes ? s.config.modes.map(m => m === 'forward' ? 'Fwd' : 'Rev').join('+') : (s.config.mode === 'forward' ? 'Forward' : 'Reverse'))} | ${s.config.type === 'input' ? 'Type' : 'MCQ'}</small>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:20px; font-weight:bold; color:${s.stats.accuracy >= 80 ? '#28a745' : s.stats.accuracy >= 60 ? '#ffc107' : '#dc3545'};">${s.stats.accuracy}%</div>
+              <small>${s.stats.correct}/${s.stats.total} • ${s.stats.totalTime}s • Streak: ${s.stats.maxStreak}</small>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Suggestions
+      const suggestions = generateSquareSuggestions(sessions);
+
+      container.innerHTML = `
+        <div style="margin-bottom:20px;">
+          <h3 style="margin-bottom:15px; color:#333;">📊 Square Practice Analytics (Last ${sessions.length} Sessions)</h3>
+
+          <!-- Overall Stats Cards -->
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:20px;">
+            <div class="stat-card" style="background:linear-gradient(135deg,#007bff,#0056b3); color:white; padding:15px; border-radius:12px; text-align:center;">
+              <div style="font-size:28px; font-weight:bold;">${overallAccuracy}%</div>
+              <div style="font-size:12px; opacity:0.9;">Overall Accuracy</div>
+            </div>
+            <div class="stat-card" style="background:linear-gradient(135deg,#28a745,#1e7e34); color:white; padding:15px; border-radius:12px; text-align:center;">
+              <div style="font-size:28px; font-weight:bold;">${totalSessions}</div>
+              <div style="font-size:12px; opacity:0.9;">Sessions (Last 7)</div>
+            </div>
+            <div class="stat-card" style="background:linear-gradient(135deg,#ffc107,#e0a800); color:#333; padding:15px; border-radius:12px; text-align:center;">
+              <div style="font-size:28px; font-weight:bold;">${totalQuestions}</div>
+              <div style="font-size:12px; opacity:0.9;">Total Questions</div>
+            </div>
+            <div class="stat-card" style="background:linear-gradient(135deg,#6f42c1,#5a32a3); color:white; padding:15px; border-radius:12px; text-align:center;">
+              <div style="font-size:28px; font-weight:bold;">${avgSessionTime}s</div>
+              <div style="font-size:12px; opacity:0.9;">Avg Session Time</div>
+            </div>
+          </div>
+
+          ${improvementHtml}
+
+          <!-- Mini Chart -->
+          <div style="background:white; border:1px solid #e9ecef; border-radius:12px; padding:20px; margin-bottom:20px;">
+            <h4 style="margin-top:0; margin-bottom:15px;">📈 Accuracy Trend (Last 7 Sessions)</h4>
+            <div style="height:120px; display:flex; align-items:flex-end; justify-content:space-around; gap:8px; padding:10px 0;">
+              ${sessions.slice().reverse().map((s, i) => `
+                <div style="flex:1; display:flex; flex-direction:column; align-items:center; min-width:30px;">
+                  <div style="width:100%; background:${s.stats.accuracy >= 80 ? '#28a745' : s.stats.accuracy >= 60 ? '#ffc107' : '#dc3545'}; border-radius:4px 4px 0 0; min-height:8px; height:${Math.max(8, s.stats.accuracy * 1.1)}px; transition:height 0.3s;"></div>
+                  <small style="margin-top:5px; font-size:10px;">${s.date.split(' ')[0]}</small>
+                  <small style="font-size:10px; font-weight:bold;">${s.stats.accuracy}%</small>
+                </div>
+              `).join('')}
+            </div>
+            <div style="display:flex; justify-content:center; gap:20px; margin-top:10px; font-size:12px;">
+              <span style="color:#28a745;">● ≥80%</span>
+              <span style="color:#ffc107;">● 60-79%</span>
+              <span style="color:#dc3545;">● <60%</span>
+            </div>
+          </div>
+
+          <!-- Sessions List -->
+          <div style="margin-bottom:20px;">
+            <h4 style="margin-bottom:10px;">📋 Recent Sessions</h4>
+            ${sessionsHtml}
+          </div>
+
+          <!-- Suggestions -->
+          <div style="background:#fff3cd; border:1px solid #ffeaa7; border-radius:12px; padding:20px;">
+            <h4 style="margin-top:0; color:#856404;">💡 Personalized Suggestions</h4>
+            <ul style="margin:0; padding-left:20px; line-height:1.8; color:#856404;">
+              ${suggestions.map(s => `<li>${s}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div style="margin-top:15px; text-align:center;">
+            <button class="btn-main" style="background:#dc3545;" onclick="clearSquareAnalytics()">🗑️ Clear All Analytics Data</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function generateSquareSuggestions(sessions) {
+      const suggestions = [];
+      const latest = sessions[0];
+
+      if (!latest) return ['Start your first practice session to get personalized suggestions!'];
+
+      // Accuracy suggestions
+      if (latest.stats.accuracy < 60) {
+        suggestions.push('🎯 Accuracy is below 60%. Try 1-digit numbers in Forward mode to build confidence.');
+      } else if (latest.stats.accuracy < 80) {
+        suggestions.push('📈 Good progress! Practice 2-digit numbers to reach 80%+ accuracy.');
+      } else {
+        suggestions.push('🏆 Excellent accuracy! Challenge yourself with 3-digit numbers or Reverse mode.');
+      }
+
+      // Speed suggestions
+      if (latest.stats.avgTime > 10) {
+        suggestions.push('⚡ Average time >10s. Try timed drills: set a 5s goal per question.');
+      } else if (latest.stats.avgTime > 5) {
+        suggestions.push('⏱️ Good speed! Aim for under 5s average with more practice.');
+      } else {
+        suggestions.push('🚀 Lightning fast! You\'re ready for advanced modes.');
+      }
+
+      // Streak suggestions
+      if (latest.stats.maxStreak < 3) {
+        suggestions.push('🔥 Work on consistency. Try to build a streak of 5+ correct answers.');
+      } else if (latest.stats.maxStreak < 7) {
+        suggestions.push('🔥 Nice streak! Push for 10 in a row to master this level.');
+      } else {
+        suggestions.push('🔥 Incredible streak! You\'ve mastered this difficulty.');
+      }
+
+      // Mode suggestions
+      if (latest.config.mode === 'forward' && latest.config.digits === 1 && latest.stats.accuracy >= 90) {
+        suggestions.push('🔄 Ready for Reverse mode? Switch to "√n = ?" to test root recognition.');
+      }
+      if (latest.config.type === 'input' && latest.stats.accuracy >= 85) {
+        suggestions.push('📝 Try MCQ mode for faster practice and pattern recognition.');
+      }
+
+      // Digit progression
+      if (latest.config.digits === 1 && latest.stats.accuracy >= 95) {
+        suggestions.push('⬆️ Mastered 1-digit! Move to 2-digit numbers (10-99).');
+      } else if (latest.config.digits === 2 && latest.stats.accuracy >= 90) {
+        suggestions.push('⬆️ Strong on 2-digit! Try 3-digit numbers (100-316).');
+      }
+
+      // Session frequency
+      if (sessions.length < 3) {
+        suggestions.push('📅 Practice at least 3 sessions to see meaningful trends.');
+      } else if (sessions.length >= 7) {
+        suggestions.push('📊 You have 7 sessions of data! Your trend analysis is now reliable.');
+      }
+
+      return suggestions.length > 0 ? suggestions : ['Keep practicing to unlock more insights!'];
+    }
+
+    function clearSquareAnalytics() {
+      if (confirm('Delete ALL square practice analytics? This cannot be undone.')) {
+        localStorage.removeItem('squareAnalytics');
+        renderSquareAnalytics();
+      }
+    }
 
     // Run on load
     initTable();
     initSquares();
     initRoots();
     initCubes();
+    // Initialize square random mode buttons
+    updateModeButtons();
+    updateTypeButtonsForModes();
 
+    // --- Clear functions for practice modules ---
+    function clearAll(className) {
+      const inputs = document.querySelectorAll('.' + className);
+      inputs.forEach(input => {
+        input.value = '';
+        input.classList.remove('error');
+        input.style.backgroundColor = 'white';
+        input.style.borderColor = '#ddd';
+      });
+    }
+
+    function clearAllTables() {
+      const inputs = document.querySelectorAll('.table-input');
+      inputs.forEach(input => {
+        input.value = '';
+        input.classList.remove('error');
+        input.style.backgroundColor = 'white';
+        input.style.borderColor = '#ddd';
+      });
+    }
 
     // === ADAPTIVE MATH ENGINE ===
     let currentOp = '';
@@ -820,6 +1976,9 @@
       currentOp = op;
       currentSym = sym;
       userLevel = 1; // Reset to level 1 for new operation
+      // Initialize adaptive session tracking
+      adaptiveSession = { attempted: 0, correct: 0, startTime: Date.now(), op: op };
+      streak = 0;
       document.getElementById('operator-selection').style.display = 'none';
       document.getElementById('practice-arena').style.display = 'block';
       document.getElementById('feedback-msg').innerText = '';
@@ -827,12 +1986,23 @@
     }
 
     function stopAdaptive() {
+      saveAdaptiveSession();
       backToOpSelection();
     }
 
     function backToOpSelection() {
       document.getElementById('operator-selection').style.display = 'flex';
       document.getElementById('practice-arena').style.display = 'none';
+    }
+
+    function saveAdaptiveSession() {
+      if (adaptiveSession.attempted > 0) {
+        const accuracy = ((adaptiveSession.correct / adaptiveSession.attempted) * 100).toFixed(1);
+        const timeSpent = Math.floor((Date.now() - adaptiveSession.startTime) / 1000);
+        const opNames = { addition: 'Addition', subtraction: 'Subtraction', multiplication: 'Multiplication', division: 'Division' };
+        saveReportSession(`Adaptive ${opNames[adaptiveSession.op]}`, adaptiveSession.attempted, adaptiveSession.correct, accuracy, timeSpent);
+      }
+      adaptiveSession = { attempted: 0, correct: 0, startTime: 0, op: '' };
     }
 
     function getRandomForLevel(level) {
@@ -873,6 +2043,8 @@
 
     let streak = 0;
     let autoSkipTimer;
+    // Adaptive session tracking
+    let adaptiveSession = { attempted: 0, correct: 0, startTime: 0, op: '' };
 
     function generateAdaptiveQuestion() {
       // पुराने टाइमर को साफ़ करें
@@ -952,6 +2124,10 @@
         if (userLevel > 1) userLevel--; // गलत होने पर लेवल कम होगा
       }
 
+      // Track session
+      adaptiveSession.attempted++;
+      if (isCorrect) adaptiveSession.correct++;
+
       setTimeout(() => {
         feedbackEl.innerText = '';
         generateAdaptiveQuestion();
@@ -960,6 +2136,28 @@
 
     function typeNum(action) {
       const input = document.getElementById('math-answer');
+      if (action === 'clear') {
+        input.value = '';
+      } else if (action === 'back') {
+        input.value = input.value.slice(0, -1);
+      } else {
+        input.value += action;
+      }
+    }
+
+    function typeNumFraction(action) {
+      const input = document.getElementById('fraction-answer');
+      if (action === 'clear') {
+        input.value = '';
+      } else if (action === 'back') {
+        input.value = input.value.slice(0, -1);
+      } else {
+        input.value += action;
+      }
+    }
+
+    function typeNumMissing(action) {
+      const input = document.getElementById('missing-answer');
       if (action === 'clear') {
         input.value = '';
       } else if (action === 'back') {
@@ -1046,6 +2244,287 @@
       }
     }
 
+    // Report Tab Switching
+    function switchReportTab(tabId) {
+      document.querySelectorAll('#report-module .tab-content').forEach(c => c.style.display = 'none');
+      document.querySelectorAll('#report-module .tab-btn').forEach(b => {
+        b.style.background = '#f8f9fa';
+        b.style.color = '#333';
+      });
+      document.getElementById(tabId).style.display = 'block';
+      const activeBtn = document.querySelector(`#report-module .tab-btn[data-tab="${tabId}"]`);
+      if (activeBtn) {
+        activeBtn.style.background = '#6f42c1';
+        activeBtn.style.color = 'white';
+      }
+      if (tabId === 'report-analytics') renderReportAnalytics();
+    }
+
+    // ============================================
+    // REPORT ANALYTICS - Last 7 Sessions Across All Modules
+    // ============================================
+
+    function getReportAnalytics() {
+      return JSON.parse(localStorage.getItem('reportAnalytics')) || { sessions: [] };
+    }
+
+    function saveReportSession(moduleName, attempted, correct, accuracy, timeSpent) {
+      const analytics = getReportAnalytics();
+      const session = {
+        id: Date.now(),
+        timestamp: new Date().toISOString(),
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+        time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        module: moduleName,
+        attempted: attempted,
+        correct: correct,
+        accuracy: parseFloat(accuracy),
+        timeSpent: timeSpent || 0
+      };
+
+      analytics.sessions.unshift(session);
+      // Keep last 100 sessions
+      if (analytics.sessions.length > 100) analytics.sessions = analytics.sessions.slice(0, 100);
+      localStorage.setItem('reportAnalytics', JSON.stringify(analytics));
+    }
+
+    function getLast7ReportSessions() {
+      const analytics = getReportAnalytics();
+      return analytics.sessions.slice(0, 7);
+    }
+
+    function renderReportAnalytics() {
+      const container = document.getElementById('report-analytics-content');
+      const sessions = getLast7ReportSessions();
+
+      if (sessions.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:40px; color:#6c757d;">
+            <div style="font-size:48px; margin-bottom:15px;">📊</div>
+            <h3>No Session Data Yet</h3>
+            <p>Complete practice sessions in any module to see analytics here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Group by module for module-specific stats
+      const moduleStats = {};
+      sessions.forEach(s => {
+        if (!moduleStats[s.module]) {
+          moduleStats[s.module] = { sessions: 0, totalAttempted: 0, totalCorrect: 0, accuracies: [], times: [] };
+        }
+        moduleStats[s.module].sessions++;
+        moduleStats[s.module].totalAttempted += s.attempted;
+        moduleStats[s.module].totalCorrect += s.correct;
+        moduleStats[s.module].accuracies.push(s.accuracy);
+        moduleStats[s.module].times.push(s.timeSpent);
+      });
+
+      // Overall stats
+      const totalSessions = sessions.length;
+      const totalAttempted = sessions.reduce((sum, s) => sum + s.attempted, 0);
+      const totalCorrect = sessions.reduce((sum, s) => sum + s.correct, 0);
+      const overallAccuracy = totalAttempted > 0 ? ((totalCorrect / totalAttempted) * 100).toFixed(1) : 0;
+      const avgSessionTime = sessions.reduce((sum, s) => sum + s.timeSpent, 0) / totalSessions;
+
+      // Latest vs previous
+      const latest = sessions[0];
+      const prev = sessions[1];
+      let improvementHtml = '';
+      if (prev) {
+        const accDiff = (latest.accuracy - prev.accuracy).toFixed(1);
+        const trend = accDiff > 0 ? '📈 Improving' : accDiff < 0 ? '📉 Needs Work' : '➡️ Stable';
+        const trendColor = accDiff > 0 ? '#28a745' : accDiff < 0 ? '#dc3545' : '#ffc107';
+        improvementHtml = `
+          <div style="background:${trendColor}15; border:2px solid ${trendColor}; border-radius:12px; padding:15px; margin-bottom:20px;">
+            <strong style="color:${trendColor};">${trend}</strong> vs Previous Session (${prev.module})<br>
+            Accuracy: <strong>${prev.accuracy.toFixed(1)}%</strong> → <strong>${latest.accuracy.toFixed(1)}%</strong> (${accDiff > 0 ? '+' : ''}${accDiff}%)
+          </div>
+        `;
+      }
+
+      // Module cards
+      let moduleCardsHtml = Object.entries(moduleStats).map(([mod, stats]) => {
+        const modAccuracy = ((stats.totalCorrect / stats.totalAttempted) * 100).toFixed(1);
+        const modAvgTime = (stats.times.reduce((a, b) => a + b, 0) / stats.times.length).toFixed(0);
+        const trend = stats.accuracies.length > 1 ?
+          (stats.accuracies[0] - stats.accuracies[1] > 0 ? '📈' : stats.accuracies[0] - stats.accuracies[1] < 0 ? '📉' : '➡️') : '🆕';
+        return `
+          <div style="background:white; border:1px solid #e9ecef; border-radius:12px; padding:15px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <strong>${mod}</strong> ${trend}
+                <br><small style="color:#6c757d;">${stats.sessions} sessions • ${stats.totalAttempted} questions</small>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:20px; font-weight:bold; color:${modAccuracy >= 80 ? '#28a745' : modAccuracy >= 60 ? '#ffc107' : '#dc3545'};">${modAccuracy}%</div>
+                <small>Avg: ${modAvgTime}s/session</small>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Sessions list
+      let sessionsHtml = sessions.map((s, i) => `
+        <div style="background:white; border:1px solid #e9ecef; border-radius:12px; padding:12px; margin-bottom:8px; ${i === 0 ? 'border-left:4px solid #6f42c1;' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong>${s.module}</strong> ${i === 0 ? '<span style="background:#6f42c1; color:white; padding:2px 8px; border-radius:4px; font-size:11px; margin-left:8px;">LATEST</span>' : ''}
+              <br><small style="color:#6c757d;">${s.date} ${s.time}</small>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:18px; font-weight:bold; color:${s.accuracy >= 80 ? '#28a745' : s.accuracy >= 60 ? '#ffc107' : '#dc3545'};">${s.accuracy.toFixed(1)}%</div>
+              <small>${s.correct}/${s.attempted} • ${s.timeSpent}s</small>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Suggestions
+      const suggestions = generateReportSuggestions(sessions, moduleStats);
+
+      // Accuracy trend chart
+      const chartHtml = `
+        <div style="background:white; border:1px solid #e9ecef; border-radius:12px; padding:20px; margin-bottom:20px;">
+          <h4 style="margin-top:0; margin-bottom:15px;">📈 Accuracy Trend (Last 7 Sessions)</h4>
+          <div style="height:120px; display:flex; align-items:flex-end; justify-content:space-around; gap:8px; padding:10px 0;">
+            ${sessions.slice().reverse().map((s, i) => `
+              <div style="flex:1; display:flex; flex-direction:column; align-items:center; min-width:30px;">
+                <div style="width:100%; background:${s.accuracy >= 80 ? '#28a745' : s.accuracy >= 60 ? '#ffc107' : '#dc3545'}; border-radius:4px 4px 0 0; min-height:8px; height:${Math.max(8, s.accuracy * 1.1)}px;"></div>
+                <small style="margin-top:5px; font-size:10px;">${s.date.split(' ')[0]}</small>
+                <small style="font-size:10px; font-weight:bold;">${s.accuracy.toFixed(1)}%</small>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex; justify-content:center; gap:20px; margin-top:10px; font-size:12px;">
+            <span style="color:#28a745;">● ≥80%</span>
+            <span style="color:#ffc107;">● 60-79%</span>
+            <span style="color:#dc3545;">● <60%</span>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div style="margin-bottom:20px;">
+          <h3 style="margin-bottom:15px; color:#333;">📊 Performance Analytics (Last ${sessions.length} Sessions)</h3>
+
+          <!-- Overall Stats Cards -->
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:20px;">
+            <div class="stat-card" style="background:linear-gradient(135deg,#6f42c1,#5a32a3); color:white; padding:15px; border-radius:12px; text-align:center;">
+              <div style="font-size:28px; font-weight:bold;">${overallAccuracy}%</div>
+              <div style="font-size:12px; opacity:0.9;">Overall Accuracy</div>
+            </div>
+            <div class="stat-card" style="background:linear-gradient(135deg,#007bff,#0056b3); color:white; padding:15px; border-radius:12px; text-align:center;">
+              <div style="font-size:28px; font-weight:bold;">${totalSessions}</div>
+              <div style="font-size:12px; opacity:0.9;">Sessions (Last 7)</div>
+            </div>
+            <div class="stat-card" style="background:linear-gradient(135deg,#28a745,#1e7e34); color:white; padding:15px; border-radius:12px; text-align:center;">
+              <div style="font-size:28px; font-weight:bold;">${totalQuestions}</div>
+              <div style="font-size:12px; opacity:0.9;">Total Questions</div>
+            </div>
+            <div class="stat-card" style="background:linear-gradient(135deg,#ffc107,#e0a800); color:#333; padding:15px; border-radius:12px; text-align:center;">
+              <div style="font-size:28px; font-weight:bold;">${avgSessionTime.toFixed(0)}s</div>
+              <div style="font-size:12px; opacity:0.9;">Avg Session Time</div>
+            </div>
+          </div>
+
+          ${improvementHtml}
+
+          ${chartHtml}
+
+          <!-- Module Breakdown -->
+          <div style="margin-bottom:20px;">
+            <h4 style="margin-bottom:10px;">📚 Module Performance</h4>
+            ${moduleCardsHtml}
+          </div>
+
+          <!-- Sessions List -->
+          <div style="margin-bottom:20px;">
+            <h4 style="margin-bottom:10px;">📋 Recent Sessions</h4>
+            ${sessionsHtml}
+          </div>
+
+          <!-- Suggestions -->
+          <div style="background:#e7f3ff; border:1px solid #b6d4fe; border-radius:12px; padding:20px;">
+            <h4 style="margin-top:0; color:#084298;">💡 Personalized Suggestions</h4>
+            <ul style="margin:0; padding-left:20px; line-height:1.8; color:#084298;">
+              ${suggestions.map(s => `<li>${s}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div style="margin-top:15px; text-align:center;">
+            <button class="btn-main" style="background:#dc3545;" onclick="clearReportAnalytics()">🗑️ Clear All Analytics Data</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function generateReportSuggestions(sessions, moduleStats) {
+      const suggestions = [];
+      const latest = sessions[0];
+
+      if (!latest) return ['Start practicing to get personalized suggestions!'];
+
+      // Overall accuracy
+      if (latest.accuracy < 60) {
+        suggestions.push('🎯 Current session accuracy below 60%. Focus on accuracy over speed - take your time.');
+      } else if (latest.accuracy < 80) {
+        suggestions.push('📈 Good session! Aim for 80%+ consistency across all modules.');
+      } else {
+        suggestions.push('🏆 Excellent session accuracy! You\'re on fire.');
+      }
+
+      // Module-specific
+      const weakModules = Object.entries(moduleStats).filter(([_, stats]) => {
+        const acc = (stats.totalCorrect / stats.totalAttempted) * 100;
+        return acc < 70 && stats.sessions >= 2;
+      });
+
+      if (weakModules.length > 0) {
+        suggestions.push(`🔍 Weak areas: ${weakModules.map(([m]) => m).join(', ')}. Spend extra time on these modules.`);
+      }
+
+      // Consistency
+      const accuracies = sessions.map(s => s.accuracy);
+      const variance = accuracies.reduce((sum, a) => sum + Math.pow(a - accuracies.reduce((a, b) => a + b, 0) / accuracies.length, 2), 0) / accuracies.length;
+      if (variance > 400) { // High variance
+        suggestions.push('📊 High variance in accuracy. Try to maintain consistent performance across sessions.');
+      }
+
+      // Session frequency
+      if (sessions.length < 3) {
+        suggestions.push('📅 Complete at least 3 sessions to unlock trend analysis.');
+      } else if (sessions.length >= 7) {
+        suggestions.push('📊 You have 7 sessions of data! Your trends are now reliable for analysis.');
+      }
+
+      // Time management
+      const avgTime = sessions.reduce((sum, s) => sum + s.timeSpent, 0) / sessions.length;
+      if (avgTime > 120) {
+        suggestions.push('⏱️ Sessions are long. Try focused 5-10 minute drills for better retention.');
+      }
+
+      // Streak suggestion
+      const strongModules = Object.entries(moduleStats).filter(([_, stats]) => {
+        const acc = (stats.totalCorrect / stats.totalAttempted) * 100;
+        return acc >= 85 && stats.sessions >= 3;
+      });
+      if (strongModules.length > 0) {
+        suggestions.push(`✅ Mastered: ${strongModules.map(([m]) => m).join(', ')}. Try adaptive mode for more challenge!`);
+      }
+
+      return suggestions.length > 0 ? suggestions : ['Keep practicing to unlock more insights!'];
+    }
+
+    function clearReportAnalytics() {
+      if (confirm('Delete ALL performance analytics? This cannot be undone.')) {
+        localStorage.removeItem('reportAnalytics');
+        renderReportAnalytics();
+      }
+    }
+
     function clearTodayStats() {
       localStorage.removeItem('mathStats');
       showReport();
@@ -1082,29 +2561,73 @@
       document.getElementById('fraction-answer').value = '';
     }
 
-    // === KEYBOARD OVERRIDE FOR NEW MODULES ===
-    // Purane keyboard listener mein ye condition update karein:
+    // === KEYBOARD OVERRIDE FOR ALL MODULES ===
     document.addEventListener('keydown', function (event) {
       let activeModule = '';
-      if (document.getElementById('adaptive-module').classList.contains('active')) activeModule = 'adaptive';
-      if (document.getElementById('missing-num-module').classList.contains('active')) activeModule = 'missing';
-      if (document.getElementById('fraction-module').classList.contains('active')) activeModule = 'fraction';
+      let targetInput = null;
+      let enterAction = null;
+
+      if (document.getElementById('adaptive-module').classList.contains('active')) {
+        activeModule = 'adaptive';
+        targetInput = document.getElementById('math-answer');
+        enterAction = checkAdaptiveAnswer;
+      } else if (document.getElementById('missing-num-module').classList.contains('active')) {
+        activeModule = 'missing';
+        targetInput = document.getElementById('missing-answer');
+        enterAction = processMissingAnswer;
+      } else if (document.getElementById('fraction-module').classList.contains('active')) {
+        activeModule = 'fraction';
+        targetInput = document.getElementById('fraction-answer');
+        enterAction = processFractionAnswer;
+      } else if (document.getElementById('table-module').classList.contains('active')) {
+        activeModule = 'table';
+        enterAction = checkTable;
+      } else if (document.getElementById('square-module').classList.contains('active')) {
+        // Check which square tab is active
+        if (document.getElementById('square-random').classList.contains('active') ||
+            document.getElementById('square-random-arena').style.display !== 'none') {
+          activeModule = 'square-random';
+          targetInput = document.getElementById('sq-rand-answer');
+          enterAction = checkSquareRandomAnswer;
+        } else {
+          activeModule = 'square';
+          enterAction = () => checkAnswers('square-input');
+        }
+      } else if (document.getElementById('root-module').classList.contains('active')) {
+        activeModule = 'root';
+        enterAction = () => checkAnswers('root-input');
+      } else if (document.getElementById('cube-module').classList.contains('active')) {
+        activeModule = 'cube';
+        enterAction = () => checkAnswers('cube-input');
+      } else if (document.getElementById('letter-module').classList.contains('active')) {
+        activeModule = 'letter';
+      }
 
       if (!activeModule) return;
 
       const key = event.key;
-      const targetInput = document.getElementById(`${activeModule === 'adaptive' ? 'math-answer' : activeModule + '-answer'}`);
 
-      if (key >= '0' && key <= '9') {
+      // Letter module: keys 1-4 select options
+      if (activeModule === 'letter' && key >= '1' && key <= '4') {
+        event.preventDefault();
+        const buttons = document.querySelectorAll('#letter-options .btn-main');
+        const idx = parseInt(key) - 1;
+        if (buttons[idx]) buttons[idx].click();
+        return;
+      }
+
+      // Number keys and backspace for modules with single input
+      if (targetInput && (key >= '0' && key <= '9')) {
+        event.preventDefault();
         targetInput.value += key;
       }
-      if (key === 'Backspace') {
+      if (targetInput && key === 'Backspace') {
+        event.preventDefault();
         targetInput.value = targetInput.value.slice(0, -1);
       }
-      if (key === 'Enter') {
-        if (activeModule === 'adaptive') checkAdaptiveAnswer();
-        if (activeModule === 'missing') processMissingAnswer();
-        if (activeModule === 'fraction') processFractionAnswer();
+      if (key === 'Enter' && enterAction) {
+        event.preventDefault();
+        enterAction();
       }
     });
 
@@ -1153,8 +2676,12 @@
     function checkLetterChoice(clickedBtn, selected) {
       const feedback = document.getElementById('letter-feedback');
       const allBtns = document.querySelectorAll('#letter-options .btn-main');
+      const isCorrect = (selected == currentLetterCorrect);
 
-      if (selected == currentLetterCorrect) {
+      // Save as micro-session
+      saveReportSession('Letter Position', 1, isCorrect ? 1 : 0, isCorrect ? 100 : 0, 0);
+
+      if (isCorrect) {
         clickedBtn.style.background = "#28a745";
         feedback.innerText = "✅ Correct!";
         feedback.style.color = "#28a745";
@@ -1177,354 +2704,3 @@
 
 </body>
 
-</html>
-<!-- <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-      background: linear-gradient(to right, #6dd5ed, #2193b0);
-      color: #333;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-    }
-    .container {
-      width: 95%;
-      max-width: 400px;
-      background: #fff;
-      border-radius: 20px;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-      padding: 20px;
-      position: relative;
-      text-align: center;
-    }
-    input[type="text"], button {
-      font-size: 18px;
-      padding: 10px;
-      margin: 5px;
-      border-radius: 10px;
-      border: 1px solid #ccc;
-    }
-    .symbol-buttons button {
-      font-size: 24px;
-      padding: 10px 20px;
-      margin: 10px;
-      border-radius: 10px;
-      border: none;
-      background-color: #add8e6;
-    }
-    .range-inputs {
-      margin: 15px 0;
-    }
-    .range-inputs input {
-      width: 45%;
-    }
-    .question-section input {
-      width: 45%;
-      font-weight: bold;
-    }
-    .number-pad {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 20px;
-    }
-    .number-pad button {
-      width: 60px;
-      height: 60px;
-      font-size: 22px;
-      border-radius: 10px;
-      background-color: #f2f2f2;
-    }
-    #answerInput {
-      width: 90%;
-      font-size: 20px;
-      margin-top: 10px;
-    }
-     #cancelBtn, #menuBtn {
-      position: absolute;
-      top: 10px;
-    }
-  
-    #cancelBtn {
-      right: 10px;
-    }
-    #menuBtn {
-      left: 10px;
-    }
-    .hidden {
-      display: none;
-    }
-    h2 {
-      margin-bottom: 10px;
-    }
-    #inlineFeedback {
-      margin-top: 10px;
-      font-size: 16px;
-      padding: 5px 10px;
-      border-radius: 8px;
-      display: inline-block;
-      color: white;
-    }
-    .header {
-      background-color: #2193b0;
-      color: white;
-      padding: 10px 0;
-      text-align: center;
-      width: 100%;
-      position: fixed;
-      top: 0;
-      left: 0;
-      z-index: 1000;
-    }
-    .nav-menu {
-                display: flex;
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 5px;
-            }
-            .nav-menu a {
-                margin: 2px;
-                font-size: 0.9rem;
-            }
-  </style>
-<link rel="stylesheet" href="site-responsive.css">
-    <meta name="description" content="Explore Math Practice on Logical Abhishek. Access useful Bihar engineering, education, result and study resources online.">
-    <link rel="canonical" href="https://erabhishekkumar.github.io/mathpractice.html">
-    <!-- Google Analytics 4 -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P6L9J7XHXW"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-P6L9J7XHXW');
-    </script>
-</head>
-<body>
-<nav class="site-seo-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="BEUPYQ/beupyqs.html">BEU PYQ</a><a href="BEUPYQ/beusyllabus.html">BEU Syllabus</a></nav>
-    <header class="header">
-        <h1>Math Practice</h1>
-    </header>
-    <nav class="nav-menu">
-        <a href="index.html">Home</a>
-        <a href="beuresult.html">BEU Result</a>
-        <a href="SBTEResult.html">SBTE Result</a>
-        <a href="rankcheck.html">Rank Check</a>
-        <a href="colleges.html">College Codes</a>
-        <a href="ncertquiz.html">NCERT Quiz</a>
-        <a href="mathpractice.html">Math Practice Mode</a>
-    </nav>
-  <div class="container">
-    <button id="menuBtn" class="hidden">☰</button>
-    <button id="cancelBtn" class="hidden">X</button>
-
-
-    <div id="symbolSection" class="symbol-buttons">
-      <button onclick="selectOperation('multiplication', '❌')">❌</button>
-      <button onclick="selectOperation('addition', '+')">＋</button>
-      <button onclick="selectOperation('subtraction', '−')">−</button>
-      <button onclick="selectOperation('division', '÷')">÷</button>
-    </div>
-
-    <h2 id="operationHeading"></h2>
-
-    <div id="rangeSection" class="range-inputs hidden">
-      <input id="range1" type="text" placeholder="Range 1 (e.g. 1-10)" />
-      <input id="range2" type="text" placeholder="Range 2 (e.g. 1-10)" />
-      <button onclick="startPractice()">Start</button>
-    </div>
-
-    <div id="questionSection" class="question-section hidden">
-      <input id="value1" type="text" disabled />
-      <span id="symbol">?</span>
-      <input id="value2" type="text" disabled />
-    </div>
-
-    <input id="answerInput" type="text" placeholder="Your Answer" class="hidden" />
-    <div id="inlineFeedback"></div>
-
-    <div class="number-pad hidden" id="numpad">
-      <button onclick="appendValue('1')">1</button>
-      <button onclick="appendValue('2')">2</button>
-      <button onclick="appendValue('3')">3</button>
-      <button onclick="appendValue('4')">4</button>
-      <button onclick="appendValue('5')">5</button>
-      <button onclick="appendValue('6')">6</button>
-      <button onclick="appendValue('7')">7</button>
-      <button onclick="appendValue('8')">8</button>
-      <button onclick="appendValue('9')">9</button>
-      <button onclick="appendValue('.')">.</button>
-      <button onclick="appendValue('0')">0</button>
-      <button onclick="backspace()">←</button>
-      <button onclick="clearInput()">AC</button>
-      <button onclick="checkAnswer()">Next</button>
-    </div>
-  </div>
-
-  <script>
-    let operation = '';
-    let symbol = '';
-    let savedRange1 = null;
-    let savedRange2 = null;
-
-    document.getElementById("menuBtn").addEventListener("click", () => {
-      document.getElementById("symbolSection").classList.remove("hidden");
-      document.getElementById("rangeSection").classList.add("hidden");
-      document.getElementById("questionSection").classList.add("hidden");
-      document.getElementById("answerInput").classList.add("hidden");
-      document.getElementById("numpad").classList.add("hidden");
-      document.getElementById("cancelBtn").classList.add("hidden");
-      document.getElementById("operationHeading").innerText = '';
-      document.getElementById("inlineFeedback").innerText = '';
-      document.getElementById("menuBtn").classList.add("hidden");
-    });
-
-    function selectOperation(op, sym) {
-      savedRange1 = null;
-      savedRange2 = null;
-      operation = op;
-      symbol = sym;
-      document.getElementById("range1").disabled = false;
-      document.getElementById("range2").disabled = false;
-      document.getElementById("range1").value = '';
-      document.getElementById("range2").value = '';
-      document.getElementById("operationHeading").innerText = op.charAt(0).toUpperCase() + op.slice(1);
-      document.getElementById("symbolSection").classList.add("hidden");
-      document.getElementById("rangeSection").classList.remove("hidden");
-      document.getElementById("menuBtn").classList.add("hidden");
-    }
-
-    function parseRange(rangeStr) {
-      const parts = rangeStr.split("-").map(v => v.trim());
-      if (parts.length !== 2) return null;
-      const [min, max] = parts.map(Number);
-      if (isNaN(min) || isNaN(max)) return null;
-      return { min, max, isFloat: parts.some(p => p.includes(".")) };
-    }
-
-    function getRandom(range) {
-      return range.isFloat
-        ? (Math.random() * (range.max - range.min) + range.min).toFixed(2)
-        : Math.floor(Math.random() * (range.max - range.min + 1) + range.min);
-    }
-
-    function startPractice() {
-      if (!savedRange1 || !savedRange2) {
-        const r1 = parseRange(document.getElementById("range1").value);
-        const r2 = parseRange(document.getElementById("range2").value);
-        if (!r1 || !r2) {
-          alert("Please enter valid range in both boxes (e.g. 1-100 or 1.5-5.5)");
-          return;
-        }
-        savedRange1 = r1;
-        savedRange2 = r2;
-        document.getElementById("range1").disabled = true;
-        document.getElementById("range2").disabled = true;
-        document.getElementById("rangeSection").classList.add("hidden");
-        document.getElementById("cancelBtn").classList.remove("hidden");
-        document.getElementById("questionSection").classList.remove("hidden");
-        document.getElementById("answerInput").classList.remove("hidden");
-        document.getElementById("numpad").classList.remove("hidden");
-        document.getElementById("menuBtn").classList.remove("hidden");
-    
-      }
-
-      let val1 = parseFloat(getRandom(savedRange1));
-      let val2 = parseFloat(getRandom(savedRange2));
-
-      if (operation === 'subtraction' && val1 < val2) {
-        [val1, val2] = [val2, val1];
-      }
-
-      document.getElementById("value1").value = val1;
-      document.getElementById("value2").value = val2;
-      document.getElementById("symbol").innerText = symbol;
-      document.getElementById("answerInput").value = "";
-      document.getElementById("inlineFeedback").innerText = "";
-    }
-
-    function appendValue(val) {
-      const input = document.getElementById("answerInput");
-      input.value += val;
-      input.focus();
-    }
-
-    function backspace() {
-      const input = document.getElementById("answerInput");
-      input.value = input.value.slice(0, -1);
-    }
-
-    function clearInput() {
-      document.getElementById("answerInput").value = "";
-    }
-
-    function checkAnswer() {
-      const val1 = parseFloat(document.getElementById("value1").value);
-      const val2 = parseFloat(document.getElementById("value2").value);
-      const userAnswer = parseFloat(document.getElementById("answerInput").value);
-      let correct = 0;
-
-      switch (operation) {
-        case 'multiplication': correct = val1 * val2; break;
-        case 'addition': correct = val1 + val2; break;
-        case 'subtraction': correct = val1 - val2; break;
-        case 'division': correct = val1 / val2; break;
-      }
-
-      const rounded = parseFloat(correct.toFixed(2));
-      const roundedUser = parseFloat(userAnswer.toFixed(2));
-      const isCorrect = Math.abs(rounded - roundedUser) < 0.01;
-
-      const feedback = document.getElementById("inlineFeedback");
-      feedback.style.backgroundColor = isCorrect ? "green" : "red";
-      feedback.innerText = isCorrect ? `✔ ${val1} ${symbol} ${val2} = ${rounded}` : `✘ ${val1} ${symbol} ${val2} = ${rounded}`;
-
-      setTimeout(() => {
-        startPractice();
-      }, 1000);
-    }
-
-    document.getElementById("cancelBtn").addEventListener("click", () => {
-      savedRange1 = null;
-      savedRange2 = null;
-      document.getElementById("range1").disabled = false;
-      document.getElementById("range2").disabled = false;
-      document.getElementById("rangeSection").classList.remove("hidden");
-      document.getElementById("questionSection").classList.add("hidden");
-      document.getElementById("answerInput").classList.add("hidden");
-      document.getElementById("numpad").classList.add("hidden");
-      document.getElementById("cancelBtn").classList.add("hidden");
-      document.getElementById("inlineFeedback").innerText = "";
-    });
-
-
-
-    document.addEventListener("keydown", function(event) {
-      const input = document.getElementById("answerInput");
-      if (!input.classList.contains("hidden")) {
-        if (event.key === "Enter") {
-          checkAnswer();
-        } else if (!isNaN(event.key) || event.key === ".") {
-          event.preventDefault();
-          input.value += event.key;
-        } else if (event.key === "Backspace") {
-          event.preventDefault();
-          input.value = input.value.slice(0, -1);
-        }
-      }
-    });
-
-    // block mobile KeyboardEvent
-    document.getElementById("answerInput").addEventListener("focus", function() {
-      this.blur();
-    });
-    
-
-
-  </script>
-</body>
-</html> -->

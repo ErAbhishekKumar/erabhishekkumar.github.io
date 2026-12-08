@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A-Z Position Quiz</title>
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="site-responsive.css">
+</head>
+<body>
+  <div class="screen active">
+    <div class="header-bar">
+      <h2>🔤 Alphabet Position Practice</h2>
+      <a href="index.html" class="home-btn">🏠 Home</a>
+    </div>
+
+    <!-- Reference Table -->
+    <div class="config-panel" style="margin-bottom:20px;">
+      <h4 style="margin-top:0; margin-bottom:15px;">Reference: A=1, B=2, ..., Z=26</h4>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border: 1px solid #ddd; text-align: center; font-size: 16px; font-family: monospace;">
+          <tr style="background:#e2e873;">
+            <td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td>
+          </tr>
+          <tr>
+            <td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td>
+          </tr>
+          <tr style="background:#e2e873; border-top: 2px solid #6f42c1;">
+            <td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td>
+          </tr>
+          <tr>
+            <td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Quiz Area -->
+    <div style="text-align:center;">
+      <div class="question-box" id="letter-q-box"></div>
+      <div id="letter-options" class="mcq-options" style="grid-template-columns: repeat(2, 1fr); max-width:500px; margin:0 auto;"></div>
+      <div id="letter-feedback" class="feedback-msg" style="margin-top:15px;"></div>
+      <p style="color:#6c757d; font-size:14px; margin-top:15px;">Press keys 1-4 to select option</p>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="letters.js"></script>
+  <script>
+    // Initialize
+    startLetterQuiz();
+  </script>
+</body>
+</html>

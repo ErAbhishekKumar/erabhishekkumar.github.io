@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Missing Number (Algebra)</title>
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="site-responsive.css">
+</head>
+<body>
+  <div class="screen active">
+    <div class="header-bar">
+      <h2>❓ Missing Number</h2>
+      <a href="index.html" class="home-btn">🏠 Home</a>
+    </div>
+
+    <div class="config-panel" style="max-width:500px; margin:0 auto; text-align:center;">
+      <div class="question-box" id="missing-q"></div>
+
+      <input type="text" id="missing-answer" placeholder="?" readonly style="font-size:28px; padding:15px; width:160px; text-align:center; border:3px solid #007bff; border-radius:10px; background:#f0f7ff; color:#007bff; font-weight:bold; margin:15px 0;">
+
+      <div class="numpad" id="missing-numpad">
+        <button class="num-btn" onclick="typeMissing('1')">1</button>
+        <button class="num-btn" onclick="typeMissing('2')">2</button>
+        <button class="num-btn" onclick="typeMissing('3')">3</button>
+        <button class="num-btn" onclick="typeMissing('4')">4</button>
+        <button class="num-btn" onclick="typeMissing('5')">5</button>
+        <button class="num-btn" onclick="typeMissing('6')">6</button>
+        <button class="num-btn" onclick="typeMissing('7')">7</button>
+        <button class="num-btn" onclick="typeMissing('8')">8</button>
+        <button class="num-btn" onclick="typeMissing('9')">9</button>
+        <button class="num-btn action-btn" onclick="typeMissing('clear')">AC</button>
+        <button class="num-btn" onclick="typeMissing('0')">0</button>
+        <button class="num-btn action-btn" onclick="typeMissing('back')">⌫</button>
+        <button class="num-btn submit-btn" onclick="checkMissing()">Submit</button>
+      </div>
+
+      <div id="missing-feedback" class="feedback-msg"></div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="missing.js"></script>
+  <script>
+    // Initialize
+    startMissingNum();
+    MathPractice.setupKeyboardHandler('missing-answer', checkMissing);
+  </script>
+</body>
+</html>

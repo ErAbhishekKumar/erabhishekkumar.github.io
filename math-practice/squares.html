@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Squares Practice</title>
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="site-responsive.css">
+</head>
+<body>
+  <div class="screen active">
+    <div class="header-bar">
+      <h2>² Squares Practice</h2>
+      <a href="index.html" class="home-btn">🏠 Home</a>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="square-default" onclick="switchSquareTab('square-default')">📋 Default (2-100)</button>
+      <button class="tab-btn" data-tab="square-random" onclick="switchSquareTab('square-random')">🎲 Practice Random</button>
+      <button class="tab-btn" data-tab="square-learnings" onclick="switchSquareTab('square-learnings')">🧠 Learnings</button>
+      <button class="tab-btn" data-tab="square-analytics" onclick="switchSquareTab('square-analytics')">📊 Analytics</button>
+    </div>
+
+    <!-- Default Tab -->
+    <div id="square-default" class="tab-content active">
+      <div id="square-container" class="practice-grid"></div>
+      <div class="btn-group">
+        <button class="btn-main" onclick="checkAnswers('square-input')">✅ Check All Answers</button>
+        <button class="btn-main btn-secondary" onclick="clearAll('square-input')">🗑️ Clear All</button>
+      </div>
+    </div>
+
+    <!-- Practice Random Tab -->
+    <div id="square-random" class="tab-content" style="display:none;">
+      <div class="config-panel" id="square-config-panel">
+        <h3 style="margin-top:0; color:#333;">⚙️ Practice Configuration</h3>
+
+        <div class="config-grid">
+          <div class="config-item">
+            <label>🔢 Number of Digits</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="digit-btn active" data-digits="1" onclick="selectSquareDigits(1)">1-Digit (2-9)</button>
+              <button class="digit-btn" data-digits="2" onclick="selectSquareDigits(2)">2-Digit (10-99)</button>
+              <button class="digit-btn" data-digits="3" onclick="selectSquareDigits(3)">3-Digit (100-316)</button>
+              <button class="digit-btn" data-digits="4" onclick="selectSquareDigits(4)">4-Digit (1K-3K)</button>
+              <button class="digit-btn" data-digits="5" onclick="selectSquareDigits(5)">5-Digit (10K-31K)</button>
+            </div>
+            <small>Current range: <span id="square-range-display">2-9</span></small>
+          </div>
+
+          <div class="config-item">
+            <label>🔄 Mode <small style="color:#6c757d; font-weight:normal;">(Select one or both)</small></label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="toggle-btn active" data-mode="forward" onclick="toggleSquareMode('forward')">➡️ Forward (n² = ?)</button>
+              <button class="toggle-btn active" data-mode="reverse" onclick="toggleSquareMode('reverse')">⬅️ Reverse (√n = ? MCQ)</button>
+            </div>
+            <small>Both selected = Random mix</small>
+          </div>
+
+          <div class="config-item">
+            <label>📝 Question Type</label>
+            <div style="display:flex; gap:8px;">
+              <button class="toggle-btn active" data-type="input" onclick="selectSquareType('input')">Type Answer</button>
+              <button class="toggle-btn" data-type="mcq" onclick="selectSquareType('mcq')">MCQ (4 Options)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn-main" onclick="startSquareRandom()" style="padding:15px 30px; font-size:18px;">🚀 Start Practice</button>
+          <button class="btn-main btn-secondary" onclick="resetSquareRandom()">🔄 Reset</button>
+        </div>
+      </div>
+
+      <div id="square-random-arena" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+          <div class="level-badge" id="sq-rand-level">Question: 0 / 10</div>
+          <div class="level-badge warning" id="sq-rand-streak">Streak: 0</div>
+          <div style="font-weight:bold; color:#dc3545;" id="sq-rand-timer">⏱️ 0s</div>
+        </div>
+
+        <div id="sq-rand-feedback" class="feedback-msg"></div>
+
+        <div class="question-box" id="sq-rand-question"></div>
+
+        <div id="sq-rand-input-area" style="margin:20px auto; max-width:400px;">
+          <div id="sq-rand-input-mode" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <input type="text" id="sq-rand-answer" placeholder="?" readonly onwheel="event.preventDefault()" style="font-size:24px; padding:15px; width:140px; text-align:center; border:3px solid #007bff; border-radius:10px; background:#f0f7ff; color:#007bff; font-weight:bold;">
+          </div>
+          <div id="sq-rand-options" class="mcq-options" style="display:none;"></div>
+        </div>
+
+        <div class="numpad" id="sq-rand-numpad">
+          <button class="num-btn" onclick="typeSquareRand('1')">1</button>
+          <button class="num-btn" onclick="typeSquareRand('2')">2</button>
+          <button class="num-btn" onclick="typeSquareRand('3')">3</button>
+          <button class="num-btn" onclick="typeSquareRand('4')">4</button>
+          <button class="num-btn" onclick="typeSquareRand('5')">5</button>
+          <button class="num-btn" onclick="typeSquareRand('6')">6</button>
+          <button class="num-btn" onclick="typeSquareRand('7')">7</button>
+          <button class="num-btn" onclick="typeSquareRand('8')">8</button>
+          <button class="num-btn" onclick="typeSquareRand('9')">9</button>
+          <button class="num-btn action-btn" onclick="typeSquareRand('clear')">AC</button>
+          <button class="num-btn" onclick="typeSquareRand('0')">0</button>
+          <button class="num-btn action-btn" onclick="typeSquareRand('back')">⌫</button>
+          <button class="num-btn submit-btn" onclick="checkSquareRandomAnswer()">Submit Answer</button>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn-main btn-secondary" onclick="stopSquareRandom()">⏹️ End Session</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Learnings Tab -->
+    <div id="square-learnings" class="tab-content" style="display:none;">
+      <div style="max-width:800px; margin:0 auto;">
+        <h3 style="color:#333; margin-bottom:5px; text-align:center;">🧠 Square Calculation Tricks &amp; Vedic Math</h3>
+        <p style="color:#6c757d; text-align:center; margin-bottom:25px;">Master these techniques to calculate squares mentally in seconds</p>
+
+        <!-- Trick 1: Numbers ending in 5 -->
+        <div class="trick-card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+            <div style="background:linear-gradient(135deg,#ff6b6b,#ee5a5a); color:white; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">1</div>
+            <h4 style="margin:0; color:#333;">🎯 Numbers Ending in 5 (Ekadhikena Purvena)</h4>
+          </div>
+          <p style="color:#6c757d; margin-bottom:15px;"><strong>Sutra:</strong> "By one more than the previous one" — For numbers ending in 5, multiply the first digit(s) by itself+1, then append 25.</p>
+
+          <div style="background:#f8f9fa; border-radius:10px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:15px; line-height:2;">
+            <div><strong>Formula:</strong> (a5)² = a × (a+1) | 25</div>
+            <div style="margin-top:10px; color:#28a745;"><strong>Example 35²:</strong> 3 × 4 = 12 → <span style="color:#333;">1225</span></div>
+            <div style="color:#17a2b8;"><strong>Example 125²:</strong> 12 × 13 = 156 → <span style="color:#333;">15625</span></div>
+            <div style="color:#6f42c1;"><strong>Example 205²:</strong> 20 × 21 = 420 → <span style="color:#333;">42025</span></div>
+            <div style="color:#fd7e14;"><strong>Example 995²:</strong> 99 × 100 = 9900 → <span style="color:#333;">990025</span></div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn-main" onclick="testTrickEnding5()">🧪 Try It Yourself</button>
+          </div>
+        </div>
+
+        <!-- Trick 2: Vedic Duplex Method -->
+        <div class="trick-card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+            <div style="background:linear-gradient(135deg,#4ecdc4,#44a08d); color:white; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">2</div>
+            <h4 style="margin:0; color:#333;">📐 Vedic Duplex Method (Dwandwa Yoga)</h4>
+          </div>
+          <p style="color:#6c757d; margin-bottom:15px;"><strong>Sutra:</strong> "Vertically and Crosswise" — Works for ANY number of digits. Calculate from right to left using duplex (D) values.</p>
+
+          <div style="background:#f8f9fa; border-radius:10px; padding:15px; margin-bottom:15px;">
+            <div style="font-weight:bold; margin-bottom:10px; color:#333;">Duplex Rules:</div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px; font-size:14px; font-family:monospace;">
+              <div style="background:white; padding:10px; border-radius:8px;">D(a) = a²</div>
+              <div style="background:white; padding:10px; border-radius:8px;">D(ab) = 2ab</div>
+              <div style="background:white; padding:10px; border-radius:8px;">D(abc) = 2ac + b²</div>
+              <div style="background:white; padding:10px; border-radius:8px;">D(abcd) = 2ad + 2bc</div>
+              <div style="background:white; padding:10px; border-radius:8px;">D(abcde) = 2ae + 2bd + c²</div>
+            </div>
+          </div>
+
+          <div style="background:#fff3cd; border:1px solid #ffeaa7; border-radius:10px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:14px; line-height:2;">
+            <div style="font-weight:bold; color:#856404; margin-bottom:10px;">Example: 34² (a=3, b=4)</div>
+            <div style="color:#dc3545;">D(4) = 4² = <span style="color:#333;">16</span> → write 6, carry 1</div>
+            <div style="color:#007bff;">D(34) = 2×3×4 = 24 + 1 = <span style="color:#333;">25</span> → write 5, carry 2</div>
+            <div style="color:#28a745;">D(3) = 3² = 9 + 2 = <span style="color:#333;">11</span> → write 11</div>
+            <div style="font-weight:bold; margin-top:8px; color:#333;">Answer: 1156 ✓</div>
+          </div>
+
+          <div style="background:#e7f3ff; border:1px solid #b6d4fe; border-radius:10px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:14px; line-height:2;">
+            <div style="font-weight:bold; color:#084298; margin-bottom:10px;">Example: 132² (a=13, b=2)</div>
+            <div style="color:#dc3545;">D(2) = 2² = <span style="color:#333;">4</span></div>
+            <div style="color:#007bff;">D(13,2) = 2×13×2 = 52 → write 2, carry 5</div>
+            <div style="color:#28a745;">D(13) = 13² = 169 + 5 = <span style="color:#333;">174</span></div>
+            <div style="font-weight:bold; margin-top:8px; color:#333;">Answer: 17424 ✓</div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn-main" onclick="testVedicDuplex()">🧪 Practice Duplex</button>
+          </div>
+        </div>
+
+        <!-- Trick 3: Numbers near base -->
+        <div class="trick-card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+            <div style="background:linear-gradient(135deg,#a855f7,#9333ea); color:white; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">3</div>
+            <h4 style="margin:0; color:#333;">🎯 Numbers Near Base (Yavadunam Tavadunikritya)</h4>
+          </div>
+          <p style="color:#6c757d; margin-bottom:15px;"><strong>Sutra:</strong> "Whatever the deficiency, lessen by that amount" — For numbers near 10, 100, 1000, etc.</p>
+
+          <div style="background:#f8f9fa; border-radius:10px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:15px; line-height:2;">
+            <div><strong>Rule:</strong> Deficiency = Base - Number</div>
+            <div><strong>Left side:</strong> Number - Deficiency (or Number + Surplus)</div>
+            <div><strong>Right side:</strong> Deficiency² (or Surplus²) — same digits as zeros in base</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:15px;">
+            <div style="background:#fff3cd; border:1px solid #ffeaa7; border-radius:10px; padding:15px;">
+              <div style="font-weight:bold; color:#856404; margin-bottom:10px;">Below Base (Deficiency)</div>
+              <div style="font-family:monospace; font-size:14px; line-height:2; color:#333;">
+                <strong>97² (Base 100)</strong><br>
+                Deficiency = 3<br>
+                Left: 97 - 3 = 94<br>
+                Right: 3² = 09<br>
+                <span style="color:#28a745; font-weight:bold;">Answer: 9409</span>
+              </div>
+            </div>
+            <div style="background:#e7f3ff; border:1px solid #b6d4fe; border-radius:10px; padding:15px;">
+              <div style="font-weight:bold; color:#084298; margin-bottom:10px;">Above Base (Surplus)</div>
+              <div style="font-family:monospace; font-size:14px; line-height:2; color:#333;">
+                <strong>103² (Base 100)</strong><br>
+                Surplus = 3<br>
+                Left: 103 + 3 = 106<br>
+                Right: 3² = 09<br>
+                <span style="color:#28a745; font-weight:bold;">Answer: 10609</span>
+              </div>
+            </div>
+            <div style="background:#d4edda; border:1px solid #c3e6cb; border-radius:10px; padding:15px;">
+              <div style="font-weight:bold; color:#155724; margin-bottom:10px;">Larger Base (1000)</div>
+              <div style="font-family:monospace; font-size:14px; line-height:2; color:#333;">
+                <strong>997² (Base 1000)</strong><br>
+                Deficiency = 3<br>
+                Left: 997 - 3 = 994<br>
+                Right: 3² = 009<br>
+                <span style="color:#28a745; font-weight:bold;">Answer: 994009</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn-main" onclick="testNearBase()">🧪 Practice Near Base</button>
+          </div>
+        </div>
+
+        <!-- Trick 4: Special Patterns -->
+        <div class="trick-card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+            <div style="background:linear-gradient(135deg,#f093fb,#f5576c); color:white; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">4</div>
+            <h4 style="margin:0; color:#333;">✨ Special Patterns</h4>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:15px;">
+            <div style="background:#f8f9fa; border-radius:10px; padding:15px; border-left:4px solid #6f42c1;">
+              <div style="font-weight:bold; color:#6f42c1; margin-bottom:8px;">Repeating Digits (11, 111, 1111...)</div>
+              <div style="font-family:monospace; font-size:13px; line-height:1.8; color:#333;">
+                11² = 121<br>
+                111² = 12321<br>
+                1111² = 1234321<br>
+                11111² = 123454321<br>
+                <span style="color:#28a745;">Pattern: 123...n...321</span>
+              </div>
+            </div>
+            <div style="background:#f8f9fa; border-radius:10px; padding:15px; border-left:4px solid #fd7e14;">
+              <div style="font-weight:bold; color:#fd7e14; margin-bottom:8px;">All 9s (9, 99, 999...)</div>
+              <div style="font-family:monospace; font-size:13px; line-height:1.8; color:#333;">
+                9² = 81<br>
+                99² = 9801<br>
+                999² = 998001<br>
+                9999² = 99980001<br>
+                <span style="color:#28a745;">Pattern: (n-1) 9s, 8, (n-1) 0s, 1</span>
+              </div>
+            </div>
+            <div style="background:#f8f9fa; border-radius:10px; padding:15px; border-left:4px solid #20c997;">
+              <div style="font-weight:bold; color:#20c997; margin-bottom:8px;">All 3s / 6s</div>
+              <div style="font-family:monospace; font-size:13px; line-height:1.8; color:#333;">
+                33² = 1089<br>
+                333² = 110889<br>
+                3333² = 11108889<br>
+                66² = 4356<br>
+                666² = 443556<br>
+                <span style="color:#28a745;">Pattern: (n-1) 4s/1s, 3/0, (n-1) 5s/8s, 6/9</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trick 5: Difference of squares -->
+        <div class="trick-card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+            <div style="background:linear-gradient(135deg,#ff9f43,#ff6b6b); color:white; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">5</div>
+            <h4 style="margin:0; color:#333;">🔄 Difference of Squares (a² - b² = (a-b)(a+b))</h4>
+          </div>
+          <p style="color:#6c757d; margin-bottom:15px;">Use when numbers are close to each other or when one is near a known square.</p>
+
+          <div style="background:#f8f9fa; border-radius:10px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:14px; line-height:2;">
+            <div><strong>48²:</strong> (50-2)² = 50² - 2×50×2 + 2² = 2500 - 200 + 4 = <span style="color:#28a745;">2304</span></div>
+            <div><strong>51²:</strong> (50+1)² = 50² + 2×50×1 + 1² = 2500 + 100 + 1 = <span style="color:#28a745;">2601</span></div>
+            <div><strong>39²:</strong> (40-1)² = 1600 - 80 + 1 = <span style="color:#28a745;">1521</span></div>
+            <div><strong>Using a² - b²:</strong> 51² = 50² + 50 + 51 = 2500 + 101 = <span style="color:#28a745;">2601</span></div>
+          </div>
+
+          <div style="background:#e7f3ff; border:1px solid #b6d4fe; border-radius:10px; padding:15px; font-family:monospace; font-size:14px; line-height:2;">
+            <div style="font-weight:bold; color:#084298; margin-bottom:8px;">💡 Pro Tip: Use known squares as anchors</div>
+            <div>Know: 10²=100, 15²=225, 20²=400, 25²=625, 30²=900, 40²=1600, 50²=2500</div>
+            <div>Then: 24² = 25² - 25 - 24 = 625 - 49 = <span style="color:#28a745;">576</span></div>
+            <div>Then: 26² = 25² + 25 + 26 = 625 + 51 = <span style="color:#28a745;">676</span></div>
+          </div>
+        </div>
+
+        <!-- Trick 6: Digital Root verification -->
+        <div class="trick-card">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
+            <div style="background:linear-gradient(135deg,#00b4d8,#0077b6); color:white; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">6</div>
+            <h4 style="margin:0; color:#333;">✅ Digital Root Check (Casting out 9s)</h4>
+          </div>
+          <p style="color:#6c757d; margin-bottom:15px;">Verify your square answer instantly using digital roots.</p>
+
+          <div style="background:#f8f9fa; border-radius:10px; padding:15px; margin-bottom:15px; font-family:monospace; font-size:14px; line-height:2;">
+            <div><strong>Rule:</strong> Digital Root of n² = (Digital Root of n)² → reduce to single digit</div>
+            <div style="color:#dc3545;"><strong>Valid square digital roots:</strong> 1, 4, 7, 9 only!</div>
+            <div style="color:#6c757d;">(2, 3, 5, 6, 8 can NEVER be digital root of a perfect square)</div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px;">
+            <div style="background:#d4edda; border:1px solid #c3e6cb; border-radius:10px; padding:15px;">
+              <div style="font-weight:bold; color:#155724; margin-bottom:8px;">✅ Valid: 34² = 1156</div>
+              <div style="font-family:monospace; font-size:13px; color:#333;">DR(34) = 3+4=7<br>7²=49→4+9=13→1+3=4<br>DR(1156)=1+1+5+6=13→4<br><span style="color:#28a745;">Match! ✓</span></div>
+            </div>
+            <div style="background:#f8d7da; border:1px solid #f5c6cb; border-radius:10px; padding:15px;">
+              <div style="font-weight:bold; color:#721c24; margin-bottom:8px;">❌ Invalid: 1234² = 1522756 (fake)</div>
+              <div style="font-family:monospace; font-size:13px; color:#333;">DR(1234) = 1+2+3+4=10→1<br>1²=1<br>DR(1522756)=1+5+2+2+7+5+6=28→10→1<br><span style="color:#28a745;">Match (but wrong answer!)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Reference Card -->
+        <div class="trick-card gradient">
+          <h4 style="margin:0 0 15px 0;">📋 Quick Reference: Must-Know Squares</h4>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap:8px; font-family:monospace; font-size:14px;">
+            <div>10² = 100</div>
+            <div>11² = 121</div>
+            <div>12² = 144</div>
+            <div>13² = 169</div>
+            <div>14² = 196</div>
+            <div>15² = 225</div>
+            <div>16² = 256</div>
+            <div>17² = 289</div>
+            <div>18² = 324</div>
+            <div>19² = 361</div>
+            <div>20² = 400</div>
+            <div>25² = 625</div>
+            <div>30² = 900</div>
+            <div>35² = 1225</div>
+            <div>40² = 1600</div>
+            <div>45² = 2025</div>
+            <div>50² = 2500</div>
+            <div>60² = 3600</div>
+            <div>70² = 4900</div>
+            <div>80² = 6400</div>
+            <div>90² = 8100</div>
+            <div>100² = 10000</div>
+          </div>
+          <p style="margin-top:20px; margin-bottom:0; opacity:0.8; font-size:14px;">Memorize these anchors → derive nearby squares using Trick 5!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytics Tab -->
+    <div id="square-analytics" class="tab-content" style="display:none;">
+      <div id="square-analytics-content">
+        <div class="empty-state">
+          <div class="empty-state-icon">📊</div>
+          <h3>No Practice Data Yet</h3>
+          <p>Complete a "Practice Random" session to see your analytics here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="squares.js"></script>
+  <script>
+    // Initialize on load
+    initSquares();
+    updateModeButtons();
+    updateTypeButtonsForModes();
+  </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Performance Report</title>
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="site-responsive.css">
+</head>
+<body>
+  <div class="screen active">
+    <div class="header-bar">
+      <h2>📊 Performance Report</h2>
+      <a href="index.html" class="home-btn">🏠 Home</a>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="report-today" onclick="switchReportTab('report-today')">📅 Today</button>
+      <button class="tab-btn" data-tab="report-analytics" onclick="switchReportTab('report-analytics')">📈 Analytics (Last 7 Sessions)</button>
+    </div>
+
+    <!-- Today Tab -->
+    <div id="report-today" class="tab-content active">
+      <div class="table-wrapper">
+        <table style="width:100%; border-collapse: collapse; background: white; border-radius: 10px;">
+          <thead>
+            <tr style="background: #6f42c1; color: white;">
+              <th style="padding: 12px;">Module</th>
+              <th style="padding: 12px;">Solved</th>
+              <th style="padding: 12px;">Correct</th>
+              <th style="padding: 12px;">Accuracy</th>
+            </tr>
+          </thead>
+          <tbody id="report-body"></tbody>
+        </table>
+        <div class="btn-group">
+          <button class="btn-main btn-danger" onclick="clearDailyStats()">🗑️ Reset Today's Data</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytics Tab -->
+    <div id="report-analytics" class="tab-content" style="display:none;">
+      <div id="report-analytics-content">
+        <div class="empty-state">
+          <div class="empty-state-icon">📊</div>
+          <h3>No Session Data Yet</h3>
+          <p>Complete practice sessions in any module to see analytics here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="report.js"></script>
+  <script>
+    // Initialize
+    renderDailyReport();
+  </script>
+</body>
+</html>
